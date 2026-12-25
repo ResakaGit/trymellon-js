@@ -189,9 +189,8 @@ export type EnrollOptions = {
   ticketId: string;
   signal?: AbortSignal;
   /**
-   * Claims inyectadas en el session JWT bajo `https://trymellon.dev/claims`.
-   * Must match the application's `custom_claims_schema` configured in the dashboard.
-   * Limits: 10 keys, 2KB serialized.
+   * @deprecated Enrollment does not accept custom claims: passing this makes `enroll()`
+   * return `INVALID_ARGUMENT` without calling the API.
    */
   customClaims?: CustomClaims;
 };
@@ -204,10 +203,11 @@ export type EnrollmentResult = {
   entityId?: string;
 };
 
-/** Backend response for POST /v1/enrollment/register/options. Validators use this shape. */
+/** Fields read from POST /v1/enrollment/register/options. Validators use this shape. */
 export type EnrollmentStartResponse = {
   session_id: string;
-  challenge: RegisterStartResponse['challenge'];
+  /** WebAuthn creation options; same shape as the register start `challenge`. */
+  registration_options: RegisterStartResponse['challenge'];
 };
 
 /** Backend response for POST /v1/enrollment/register. Validators use this shape. */

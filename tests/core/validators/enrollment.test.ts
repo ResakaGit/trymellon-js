@@ -7,7 +7,8 @@ import {
 describe('validateEnrollmentStartResponse', () => {
   const validStartPayload = {
     session_id: 'sess_123',
-    challenge: {
+    challenge: 'Y2hhbGxlbmdl',
+    registration_options: {
       rp: { name: 'Example', id: 'example.com' },
       user: { id: 'dXNlcl8x', name: 'user_1', displayName: 'User 1' },
       challenge: 'Y2hhbGxlbmdl',
@@ -15,13 +16,13 @@ describe('validateEnrollmentStartResponse', () => {
     },
   };
 
-  it('returns ok for valid payload (session_id, challenge like register)', () => {
+  it('returns ok for valid payload (session_id, registration_options)', () => {
     const result = validateEnrollmentStartResponse(validStartPayload);
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.session_id).toBe('sess_123');
-      expect(result.value.challenge.rp.id).toBe('example.com');
-      expect(result.value.challenge.pubKeyCredParams).toHaveLength(1);
+      expect(result.value.registration_options.rp.id).toBe('example.com');
+      expect(result.value.registration_options.pubKeyCredParams).toHaveLength(1);
     }
   });
 
@@ -38,7 +39,7 @@ describe('validateEnrollmentStartResponse', () => {
 
   it('returns err when session_id is missing', () => {
     const result = validateEnrollmentStartResponse({
-      challenge: validStartPayload.challenge,
+      registration_options: validStartPayload.registration_options,
     });
     expect(result.ok).toBe(false);
   });
@@ -52,18 +53,29 @@ describe('validateEnrollmentStartResponse', () => {
     if (!result.ok) expect(result.error.message).toContain('session_id');
   });
 
-  it('returns err when challenge is missing', () => {
-    const result = validateEnrollmentStartResponse({ session_id: 'sess_1' });
-    expect(result.ok).toBe(false);
-  });
-
-  it('returns err when challenge is not object', () => {
+  it.each([
+    ['is missing', undefined],
+    ['is not an object', 'x'],
+  ])('returns err when registration_options %s', (_case, registration_options) => {
     const result = validateEnrollmentStartResponse({
-      session_id: 's',
-      challenge: 'x',
+      ...validStartPayload,
+      registration_options,
     });
     expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.message).toContain('registration_options must be object');
   });
+
+  it.each(['rp', 'user', 'challenge', 'pubKeyCredParams'])(
+    'returns err when registration_options lacks %s',
+    (key) => {
+      const result = validateEnrollmentStartResponse({
+        ...validStartPayload,
+        registration_options: { ...validStartPayload.registration_options, [key]: undefined },
+      });
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error.message).toContain(`registration_options.${key}`);
+    }
+  );
 });
 
 describe('validateEnrollmentFinishResponse', () => {

@@ -14,11 +14,12 @@ describe('ApiClient enrollment', () => {
   });
 
   describe('startEnrollment', () => {
-    it('calls POST correct URL with body { ticket_id, context_hash }', async () => {
+    it('calls POST correct URL with body { ticket_id }', async () => {
       mockHttpClient.post.mockResolvedValue(
         ok({
           session_id: 'sess_enroll_1',
-          challenge: {
+          challenge: 'Y2hhbGxlbmdl',
+          registration_options: {
             rp: { name: 'R', id: 'r.com' },
             user: { id: 'dXNlcl8x', name: 'u', displayName: 'U' },
             challenge: 'Y2hhbGxlbmdl',
@@ -31,12 +32,12 @@ describe('ApiClient enrollment', () => {
         mockHttpClient as unknown as HttpClient,
         'https://api.example.com'
       );
-      const result = await client.startEnrollment('ticket_abc', 'a'.repeat(64));
+      const result = await client.startEnrollment('ticket_abc');
 
       expect(result.ok).toBe(true);
       expect(mockHttpClient.post).toHaveBeenCalledWith(
         'https://api.example.com/v1/enrollment/register/options',
-        { ticket_id: 'ticket_abc', context_hash: 'a'.repeat(64) },
+        { ticket_id: 'ticket_abc' },
         expect.any(Object)
       );
     });
@@ -45,7 +46,8 @@ describe('ApiClient enrollment', () => {
       mockHttpClient.post.mockResolvedValue(
         ok({
           session_id: 'sess_1',
-          challenge: {
+          challenge: 'Y2hh',
+          registration_options: {
             rp: { name: 'R', id: 'r.com' },
             user: { id: 'dXNlcl8x', name: 'u', displayName: 'U' },
             challenge: 'Y2hh',
@@ -60,18 +62,18 @@ describe('ApiClient enrollment', () => {
         'https://api.example.com',
         defaultHeaders
       );
-      await client.startEnrollment('ticket_1', 'b'.repeat(64));
+      await client.startEnrollment('ticket_1');
 
       expect(mockHttpClient.post).toHaveBeenCalledWith(
         'https://api.example.com/v1/enrollment/register/options',
-        { ticket_id: 'ticket_1', context_hash: 'b'.repeat(64) },
+        { ticket_id: 'ticket_1' },
         expect.objectContaining({ 'X-Publishable-Key': 'pk_live_xxx' })
       );
     });
   });
 
   describe('finishEnrollment', () => {
-    it('calls POST correct URL with payload including credential and context_hash', async () => {
+    it('calls POST correct URL with { ticket_id, context_hash, registration_response }', async () => {
       mockHttpClient.post.mockResolvedValue(
         ok({
           credential_id: 'cred_1',
@@ -85,10 +87,11 @@ describe('ApiClient enrollment', () => {
         'https://api.example.com'
       );
       const body = {
-        credential: {
+        registration_response: {
           id: 'c1',
           rawId: 'r1',
           response: { clientDataJSON: 'cdj', attestationObject: 'ao' },
+          type: 'public-key' as const,
         },
         context_hash: 'c'.repeat(64),
       };
@@ -122,7 +125,12 @@ describe('ApiClient enrollment', () => {
         defaultHeaders
       );
       await client.finishEnrollment('ticket_2', {
-        credential: {},
+        registration_response: {
+          id: 'c2',
+          rawId: 'r2',
+          response: { clientDataJSON: 'cdj', attestationObject: 'ao' },
+          type: 'public-key',
+        },
         context_hash: 'd'.repeat(64),
       });
 

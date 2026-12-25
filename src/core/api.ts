@@ -42,7 +42,6 @@ import {
   validateSiweVerifyResult,
 } from './validators/identity';
 import type {
-  CustomClaims,
   RegisterStartRequest,
   RegisterStartResponse,
   AuthStartRequest,
@@ -365,12 +364,11 @@ export class ApiClient {
 
   async startEnrollment(
     ticketId: string,
-    contextHash: string,
     headers?: Record<string, string>
   ): Promise<Result<EnrollmentStartResponse, TryMellonError>> {
     return this.post(
       '/v1/enrollment/register/options',
-      { ticket_id: ticketId, context_hash: contextHash },
+      { ticket_id: ticketId },
       validateEnrollmentStartResponse,
       headers
     );
@@ -378,7 +376,7 @@ export class ApiClient {
 
   async finishEnrollment(
     ticketId: string,
-    body: { credential: unknown; context_hash: string; custom_claims?: CustomClaims },
+    body: { registration_response: RegisterFinishRequest['credential']; context_hash: string },
     headers?: Record<string, string>
   ): Promise<Result<EnrollmentFinishResponse, TryMellonError>> {
     return this.post(
