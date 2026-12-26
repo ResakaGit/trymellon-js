@@ -1,3 +1,10 @@
+## [4.0.3](https://github.com/ResakaGit/trymellon-js/compare/v4.0.2...v4.0.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **enroll:** speak the enrollment API contract ([466ad17](https://github.com/ResakaGit/trymellon-js/commit/466ad172f0f9350a4eefacae3cb64fd014e9ba09))
+
 ## [4.0.2](https://github.com/ResakaGit/trymellon-js/compare/v4.0.1...v4.0.2) (2026-05-06)
 
 
