@@ -125,7 +125,9 @@ const bootstrap = TryMellon.create({ appId, publishableKey });
 if (!bootstrap.ok) throw bootstrap.error;
 const client = bootstrap.value;
 
-const result = await client.signUp({ /* no externalUserId */ });
+const result = await client.signUp({
+  /* no externalUserId */
+});
 if (!result.ok) throw result.error;
 
 const { user, sessionToken } = result.value;
@@ -618,15 +620,12 @@ if (!result.ok) {
 
 ## 14. Webhook signature verification
 
-`verifyWebhookSignature` is a pure function over the raw request body. Feed it the *unparsed* string — parsing before verifying will give you inconsistent bytes and false negatives.
+`verifyWebhookSignature` is a pure function over the raw request body. Feed it the _unparsed_ string — parsing before verifying will give you inconsistent bytes and false negatives.
 
 ```ts
 import type { Request, Response } from 'express';
 import express from 'express';
-import {
-  verifyWebhookSignature,
-  type WebhookEvent,
-} from '@trymellon/js';
+import { verifyWebhookSignature, type WebhookEvent } from '@trymellon/js';
 
 const app = express();
 // IMPORTANT: keep the raw body. Do NOT use `express.json()` on this route.
@@ -867,19 +866,19 @@ Side-effect import `@trymellon/js/ui` once to register `<trymellon-auth>` in `cu
 
 ## 19. Migration notes (v3 → v4)
 
-| v3 (legacy)                           | v4 (current)                              | Notes                                                                                      |
-| ------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `client.register(...)`                | `client.signUp(...)`                      | Types `RegisterOptions` / `RegisterResult` kept for back-compat.                           |
-| `client.authenticate(...)`            | `client.signIn(...)`                      | Types `AuthenticateOptions` / `AuthenticateResult` kept for back-compat.                   |
-| `client.fallback.email.start(...)`    | `client.otp.send(...)`                    | Same payload shape (`EmailFallbackStartOptions`).                                          |
-| `client.fallback.email.verify(...)`   | `client.otp.verify(...)`                  | Same payload + result shapes.                                                              |
-| `client.getStatus()`                  | `client.capabilities()`                   | Returns the same `ClientStatus` type.                                                      |
-| `client.invite.accept(...)`           | `client.enroll({ ticketId })`             | Enrollment is the canonical path for pre-issued tickets.                                   |
-| `client.auth.crossDevice.*`           | `client.crossDevice.*`                    | Flattened. `startRegistration`, `start`, `waitForCompletion`, `getContext`, `approve`.     |
-| Event `operation: 'register'`         | Event `operation: 'signUp'`               | Update listeners on `client.on('start'\|'success'\|'error'\|'cancelled', …)`.              |
-| Event `operation: 'authenticate'`     | Event `operation: 'signIn'`               | Idem.                                                                                      |
-| `client.platform.*`                   | `createPlatform()` from `/platform`       | Hosted onboarding moved out of the main client (ADR-SDK-005). Saves bytes on every bundle. |
-| Web3 surface on the default client    | `preset: 'web3'` required                 | `client.identity` / `client.siwe` are typed `never` without the preset (ADR-SDK-004).      |
+| v3 (legacy)                         | v4 (current)                        | Notes                                                                                      |
+| ----------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| `client.register(...)`              | `client.signUp(...)`                | Types `RegisterOptions` / `RegisterResult` kept for back-compat.                           |
+| `client.authenticate(...)`          | `client.signIn(...)`                | Types `AuthenticateOptions` / `AuthenticateResult` kept for back-compat.                   |
+| `client.fallback.email.start(...)`  | `client.otp.send(...)`              | Same payload shape (`EmailFallbackStartOptions`).                                          |
+| `client.fallback.email.verify(...)` | `client.otp.verify(...)`            | Same payload + result shapes.                                                              |
+| `client.getStatus()`                | `client.capabilities()`             | Returns the same `ClientStatus` type.                                                      |
+| `client.invite.accept(...)`         | `client.enroll({ ticketId })`       | Enrollment is the canonical path for pre-issued tickets.                                   |
+| `client.auth.crossDevice.*`         | `client.crossDevice.*`              | Flattened. `startRegistration`, `start`, `waitForCompletion`, `getContext`, `approve`.     |
+| Event `operation: 'register'`       | Event `operation: 'signUp'`         | Update listeners on `client.on('start'\|'success'\|'error'\|'cancelled', …)`.              |
+| Event `operation: 'authenticate'`   | Event `operation: 'signIn'`         | Idem.                                                                                      |
+| `client.platform.*`                 | `createPlatform()` from `/platform` | Hosted onboarding moved out of the main client (ADR-SDK-005). Saves bytes on every bundle. |
+| Web3 surface on the default client  | `preset: 'web3'` required           | `client.identity` / `client.siwe` are typed `never` without the preset (ADR-SDK-004).      |
 
 **Why the renames:** `signUp` / `signIn` align with industry vocabulary (Apple, Auth0, Clerk) and eliminate the ambiguity of "authenticate" meaning both "prove identity" and "create credential" depending on context.
 

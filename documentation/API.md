@@ -6,15 +6,15 @@ the TypeScript `.d.ts` — nothing here is internal.
 
 The SDK is organised into one main entry and five sub-path entries:
 
-| Import path                | What it exposes                                                                |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| `@trymellon/js`            | `TryMellon` client, types, errors, webhook verifier, logger, AAGUID helpers   |
-| `@trymellon/js/platform`   | `createPlatform()` — stateless hosted-signup helper (ADR-SDK-005)              |
-| `@trymellon/js/web3`       | `prepareSiweMessage()` + EIP-4361 types; pure, wallet-agnostic                 |
-| `@trymellon/js/ui`         | Web Components `<trymellon-auth>` / `<trymellon-auth-modal>` (side-effectful)  |
-| `@trymellon/js/react`      | `TryMellonProvider`, `useTryMellon`, `useSignUp`, `useSignIn`, `useEnroll`    |
-| `@trymellon/js/vue`        | `provideTryMellon`, `useTryMellon`, `useSignUp`, `useSignIn`, `useEnroll`     |
-| `@trymellon/js/angular`    | `provideTryMellon`, `TryMellonService`, `TRYMELLON_CLIENT`                     |
+| Import path              | What it exposes                                                               |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| `@trymellon/js`          | `TryMellon` client, types, errors, webhook verifier, logger, AAGUID helpers   |
+| `@trymellon/js/platform` | `createPlatform()` — stateless hosted-signup helper (ADR-SDK-005)             |
+| `@trymellon/js/web3`     | `prepareSiweMessage()` + EIP-4361 types; pure, wallet-agnostic                |
+| `@trymellon/js/ui`       | Web Components `<trymellon-auth>` / `<trymellon-auth-modal>` (side-effectful) |
+| `@trymellon/js/react`    | `TryMellonProvider`, `useTryMellon`, `useSignUp`, `useSignIn`, `useEnroll`    |
+| `@trymellon/js/vue`      | `provideTryMellon`, `useTryMellon`, `useSignUp`, `useSignIn`, `useEnroll`     |
+| `@trymellon/js/angular`  | `provideTryMellon`, `TryMellonService`, `TRYMELLON_CLIENT`                    |
 
 ---
 
@@ -135,37 +135,34 @@ static create<P extends TryMellonPreset = 'saas'>(
 
 #### Parameters
 
-| Field                 | Type                                      | Required | Description                                                                                                      |
-| --------------------- | ----------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| `appId`               | `string`                                  | yes      | Application identifier from the dashboard.                                                                       |
-| `publishableKey`      | `string`                                  | yes      | Publishable key (`cli_…`). Safe to embed in client bundles.                                                      |
-| `apiBaseUrl`          | `string`                                  | no       | Override the API base URL. Default: `'https://api.trymellonauth.com'`. Must be http/https.                        |
-| `timeoutMs`           | `number`                                  | no       | HTTP timeout. Default `30000`. Range `1000`–`300000`.                                                            |
-| `maxRetries`          | `number`                                  | no       | Max retries on transient errors. Default `3`. Range `0`–`10`.                                                    |
-| `retryDelayMs`        | `number`                                  | no       | Initial backoff. Default `1000`. Range `100`–`10000`.                                                            |
-| `logger`              | `Logger`                                  | no       | Injected logger. See [Logger & Device Helpers](#logger--device-helpers).                                         |
-| `enableTelemetry`     | `boolean`                                 | no       | When `true`, emits anonymous latency telemetry after successful `signUp` / `signIn`. Opt-in only.                |
-| `telemetrySender`     | `TelemetrySender`                         | no       | Custom sender for telemetry. Used only when `enableTelemetry === true`.                                          |
-| `telemetryEndpoint`   | `string`                                  | no       | Endpoint for the default telemetry sender. Default `'https://api.trymellonauth.com/v1/telemetry'`.               |
-| `sandbox`             | `boolean`                                 | no       | When `true`, `signUp` / `signIn` bypass WebAuthn and return a fixed token. Development only.                     |
-| `sandboxToken`        | `string`                                  | no       | Override the sandbox token. Defaults to `SANDBOX_SESSION_TOKEN`.                                                 |
-| `origin`              | `string`                                  | no       | Explicit `Origin` header. Defaults to `window.location.origin`. Required in Node/SSR contexts.                   |
-| `contextHashStorage`  | `{ getItem; setItem }`                    | no       | Storage for context hash. Defaults to `sessionStorage`, then an in-memory fallback.                              |
-| `preset`              | `'saas' \| 'web3'`                        | no       | Feature preset. Default `'saas'`. Controls `identity` / `siwe` visibility.                                       |
+| Field                | Type                   | Required | Description                                                                                        |
+| -------------------- | ---------------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `appId`              | `string`               | yes      | Application identifier from the dashboard.                                                         |
+| `publishableKey`     | `string`               | yes      | Publishable key (`cli_…`). Safe to embed in client bundles.                                        |
+| `apiBaseUrl`         | `string`               | no       | Override the API base URL. Default: `'https://api.trymellonauth.com'`. Must be http/https.         |
+| `timeoutMs`          | `number`               | no       | HTTP timeout. Default `30000`. Range `1000`–`300000`.                                              |
+| `maxRetries`         | `number`               | no       | Max retries on transient errors. Default `3`. Range `0`–`10`.                                      |
+| `retryDelayMs`       | `number`               | no       | Initial backoff. Default `1000`. Range `100`–`10000`.                                              |
+| `logger`             | `Logger`               | no       | Injected logger. See [Logger & Device Helpers](#logger--device-helpers).                           |
+| `enableTelemetry`    | `boolean`              | no       | When `true`, emits anonymous latency telemetry after successful `signUp` / `signIn`. Opt-in only.  |
+| `telemetrySender`    | `TelemetrySender`      | no       | Custom sender for telemetry. Used only when `enableTelemetry === true`.                            |
+| `telemetryEndpoint`  | `string`               | no       | Endpoint for the default telemetry sender. Default `'https://api.trymellonauth.com/v1/telemetry'`. |
+| `sandbox`            | `boolean`              | no       | When `true`, `signUp` / `signIn` bypass WebAuthn and return a fixed token. Development only.       |
+| `sandboxToken`       | `string`               | no       | Override the sandbox token. Defaults to `SANDBOX_SESSION_TOKEN`.                                   |
+| `origin`             | `string`               | no       | Explicit `Origin` header. Defaults to `window.location.origin`. Required in Node/SSR contexts.     |
+| `contextHashStorage` | `{ getItem; setItem }` | no       | Storage for context hash. Defaults to `sessionStorage`, then an in-memory fallback.                |
+| `preset`             | `'saas' \| 'web3'`     | no       | Feature preset. Default `'saas'`. Controls `identity` / `siwe` visibility.                         |
 
 #### Returns
 
 ```ts
-Result<TryMellonClient<P>, TryMellonError>
+Result<TryMellonClient<P>, TryMellonError>;
 ```
 
 `TryMellonClient<P>` narrows the instance by preset:
 
 ```ts
-type TryMellonClient<P extends TryMellonPreset = 'saas'> = Omit<
-  TryMellon,
-  'identity' | 'siwe'
-> & {
+type TryMellonClient<P extends TryMellonPreset = 'saas'> = Omit<TryMellon, 'identity' | 'siwe'> & {
   readonly platform: never;
   readonly identity: P extends 'web3' ? TryMellon['identity'] : never;
   readonly siwe: P extends 'web3' ? TryMellon['siwe'] : never;
@@ -226,14 +223,14 @@ signUp(options: RegisterOptions): Promise<Result<RegisterResult, TryMellonError>
 
 #### Parameters — `RegisterOptions`
 
-| Field                | Type                                         | Required | Description                                                                             |
-| -------------------- | -------------------------------------------- | -------- | --------------------------------------------------------------------------------------- |
-| `externalUserId`     | `string \| ExternalUserId`                   | no       | Stable user identifier in your system. Omit for anonymous signup (F1 · ADR-039).         |
-| `external_user_id`   | `string \| ExternalUserId`                   | no       | **Deprecated.** snake_case alias of `externalUserId`.                                    |
-| `authenticatorType`  | `'platform' \| 'cross-platform'`             | no       | Preferred authenticator attachment. Hint to the browser, not a guarantee.                |
-| `successUrl`         | `string`                                     | no       | Post-success redirect URL. Validated server-side against the app allowlist.              |
-| `customClaims`       | `CustomClaims`                               | no       | JWT custom claims. Max 10 keys, 2 KB serialised. Must match the app's schema.            |
-| `signal`             | `AbortSignal`                                | no       | Aborts the WebAuthn ceremony. In-flight HTTP requests are not cancelled.                 |
+| Field               | Type                             | Required | Description                                                                      |
+| ------------------- | -------------------------------- | -------- | -------------------------------------------------------------------------------- |
+| `externalUserId`    | `string \| ExternalUserId`       | no       | Stable user identifier in your system. Omit for anonymous signup (F1 · ADR-039). |
+| `external_user_id`  | `string \| ExternalUserId`       | no       | **Deprecated.** snake_case alias of `externalUserId`.                            |
+| `authenticatorType` | `'platform' \| 'cross-platform'` | no       | Preferred authenticator attachment. Hint to the browser, not a guarantee.        |
+| `successUrl`        | `string`                         | no       | Post-success redirect URL. Validated server-side against the app allowlist.      |
+| `customClaims`      | `CustomClaims`                   | no       | JWT custom claims. Max 10 keys, 2 KB serialised. Must match the app's schema.    |
+| `signal`            | `AbortSignal`                    | no       | Aborts the WebAuthn ceremony. In-flight HTTP requests are not cancelled.         |
 
 #### Returns
 
@@ -294,15 +291,15 @@ signIn(options: AuthenticateOptions): Promise<Result<AuthenticateResult, TryMell
 
 #### Parameters — `AuthenticateOptions`
 
-| Field                | Type                                         | Required | Description                                                                                   |
-| -------------------- | -------------------------------------------- | -------- | --------------------------------------------------------------------------------------------- |
-| `externalUserId`     | `string \| ExternalUserId`                   | no       | Your user id. Omit to use discoverable (resident) passkeys.                                   |
-| `external_user_id`   | `string \| ExternalUserId`                   | no       | **Deprecated.** snake_case alias.                                                              |
-| `hint`               | `string`                                     | no       | Human-readable hint propagated to telemetry and analytics.                                     |
-| `successUrl`         | `string`                                     | no       | Post-success redirect URL. Validated against the app allowlist.                                |
-| `mediation`          | `'optional' \| 'conditional' \| 'required'`  | no       | WebAuthn mediation hint. Use `'conditional'` for passkey autofill.                             |
-| `customClaims`       | `CustomClaims`                               | no       | JWT custom claims. Max 10 keys, 2 KB serialised.                                               |
-| `signal`             | `AbortSignal`                                | no       | Aborts the WebAuthn ceremony.                                                                  |
+| Field              | Type                                        | Required | Description                                                        |
+| ------------------ | ------------------------------------------- | -------- | ------------------------------------------------------------------ |
+| `externalUserId`   | `string \| ExternalUserId`                  | no       | Your user id. Omit to use discoverable (resident) passkeys.        |
+| `external_user_id` | `string \| ExternalUserId`                  | no       | **Deprecated.** snake_case alias.                                  |
+| `hint`             | `string`                                    | no       | Human-readable hint propagated to telemetry and analytics.         |
+| `successUrl`       | `string`                                    | no       | Post-success redirect URL. Validated against the app allowlist.    |
+| `mediation`        | `'optional' \| 'conditional' \| 'required'` | no       | WebAuthn mediation hint. Use `'conditional'` for passkey autofill. |
+| `customClaims`     | `CustomClaims`                              | no       | JWT custom claims. Max 10 keys, 2 KB serialised.                   |
+| `signal`           | `AbortSignal`                               | no       | Aborts the WebAuthn ceremony.                                      |
 
 #### Returns
 
@@ -354,11 +351,11 @@ enroll(options: EnrollOptions): Promise<Result<EnrollmentResult, TryMellonError>
 
 #### Parameters — `EnrollOptions`
 
-| Field          | Type            | Required | Description                                           |
-| -------------- | --------------- | -------- | ----------------------------------------------------- |
-| `ticketId`     | `string`        | yes      | Opaque ticket id from `POST /v1/enrollment/tickets`.  |
-| `customClaims` | `CustomClaims`  | no       | JWT custom claims. Max 10 keys, 2 KB serialised.      |
-| `signal`       | `AbortSignal`   | no       | Aborts the WebAuthn ceremony.                          |
+| Field          | Type           | Required | Description                                          |
+| -------------- | -------------- | -------- | ---------------------------------------------------- |
+| `ticketId`     | `string`       | yes      | Opaque ticket id from `POST /v1/enrollment/tickets`. |
+| `customClaims` | `CustomClaims` | no       | JWT custom claims. Max 10 keys, 2 KB serialised.     |
+| `signal`       | `AbortSignal`  | no       | Aborts the WebAuthn ceremony.                        |
 
 #### Returns
 
@@ -618,11 +615,11 @@ passkey.recover(options: RecoverAccountOptions): Promise<Result<RecoverAccountRe
 
 #### Parameters — `RecoverAccountOptions`
 
-| Field              | Type                         | Required | Description                                        |
-| ------------------ | ---------------------------- | -------- | -------------------------------------------------- |
-| `externalUserId`   | `string \| ExternalUserId`   | yes      | The external id of the account being recovered.    |
-| `external_user_id` | `string \| ExternalUserId`   | no       | **Deprecated.** snake_case alias.                  |
-| `otp`              | `string`                     | yes      | 6-digit OTP delivered via email.                    |
+| Field              | Type                       | Required | Description                                     |
+| ------------------ | -------------------------- | -------- | ----------------------------------------------- |
+| `externalUserId`   | `string \| ExternalUserId` | yes      | The external id of the account being recovered. |
+| `external_user_id` | `string \| ExternalUserId` | no       | **Deprecated.** snake_case alias.               |
+| `otp`              | `string`                   | yes      | 6-digit OTP delivered via email.                |
 
 #### Returns
 
@@ -698,8 +695,18 @@ type CrossDeviceInitResult = {
 };
 
 type CrossDeviceContextResult =
-  | { type: 'auth'; options: AuthStartResponse['challenge']; approval_context?: string; application_name?: string }
-  | { type: 'registration'; options: RegisterStartResponse['challenge']; approval_context?: string; application_name?: string };
+  | {
+      type: 'auth';
+      options: AuthStartResponse['challenge'];
+      approval_context?: string;
+      application_name?: string;
+    }
+  | {
+      type: 'registration';
+      options: RegisterStartResponse['challenge'];
+      approval_context?: string;
+      application_name?: string;
+    };
 ```
 
 ### Desktop example
@@ -714,7 +721,7 @@ renderQr(init.value.qr_url);
 const done = await client.crossDevice.waitForCompletion(
   init.value.session_id,
   undefined,
-  init.value.polling_token,
+  init.value.polling_token
 );
 if (done.ok) setSessionCookie(done.value.sessionToken);
 ```
@@ -807,7 +814,7 @@ type BridgeEnrollmentResult = {
 };
 
 type BridgeAuthResult = { kind: 'auth'; sessionToken: string };
-type BridgeResult     = BridgeEnrollmentResult | BridgeAuthResult;
+type BridgeResult = BridgeEnrollmentResult | BridgeAuthResult;
 
 type BridgeStatusSnapshot = {
   status: 'pending' | 'pin_verified' | 'pin_locked' | 'completed' | 'expired' | 'cancelled';
@@ -864,13 +871,13 @@ action.sign(options: ActionSignOptions): Promise<Result<ActionSignResult, TryMel
 
 #### Parameters — `ActionSignOptions`
 
-| Field          | Type           | Required | Description                                                                                                      |
-| -------------- | -------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| `actionType`   | `string`       | yes      | `namespace:verb` format, `^[a-z0-9_]+:[a-z0-9_]+$`. Example: `'finance:wire_transfer'`.                           |
-| `payloadHash`  | `string`       | yes      | 64-char lowercase hex SHA-256 of the exact payload being authorised. The SDK validates the format.                |
-| `rpId`         | `string`       | yes      | Relying-Party ID. Must match the domain the passkey was registered under.                                         |
-| `ttlSeconds`   | `number`       | no       | Challenge TTL. Default `300`. Backend clamps to 60–900.                                                            |
-| `signal`       | `AbortSignal`  | no       | Aborts the WebAuthn ceremony.                                                                                     |
+| Field         | Type          | Required | Description                                                                                        |
+| ------------- | ------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `actionType`  | `string`      | yes      | `namespace:verb` format, `^[a-z0-9_]+:[a-z0-9_]+$`. Example: `'finance:wire_transfer'`.            |
+| `payloadHash` | `string`      | yes      | 64-char lowercase hex SHA-256 of the exact payload being authorised. The SDK validates the format. |
+| `rpId`        | `string`      | yes      | Relying-Party ID. Must match the domain the passkey was registered under.                          |
+| `ttlSeconds`  | `number`      | no       | Challenge TTL. Default `300`. Backend clamps to 60–900.                                            |
+| `signal`      | `AbortSignal` | no       | Aborts the WebAuthn ceremony.                                                                      |
 
 #### Returns
 
@@ -937,9 +944,15 @@ client.identity = {
 ### Types
 
 ```ts
-interface LinkChallengeResult { identifierId: string; expiresAt: string }
+interface LinkChallengeResult {
+  identifierId: string;
+  expiresAt: string;
+}
 
-interface LinkVerifyOptions    { identifierId: string; otp: string }
+interface LinkVerifyOptions {
+  identifierId: string;
+  otp: string;
+}
 
 interface LinkedIdentifier {
   id: string;
@@ -995,9 +1008,19 @@ client.siwe = {
 ### Types
 
 ```ts
-interface SiweNonceResult   { nonce: string; expiresAt: string }
-interface SiweVerifyOptions { message: string; signature: string }
-interface SiweVerifyResult  { sessionToken: string; userId: string; walletAddress: string }
+interface SiweNonceResult {
+  nonce: string;
+  expiresAt: string;
+}
+interface SiweVerifyOptions {
+  message: string;
+  signature: string;
+}
+interface SiweVerifyResult {
+  sessionToken: string;
+  userId: string;
+  walletAddress: string;
+}
 ```
 
 See also [`SiwePrepareOptions`](#trymellonjsweb3) — it is re-exported from the
@@ -1048,8 +1071,8 @@ dependencies — uses WebCrypto (`globalThis.crypto.subtle`), available on Node
 async function verifyWebhookSignature(
   rawBody: string,
   signatureHeader: string,
-  secret: string,
-): Promise<boolean>
+  secret: string
+): Promise<boolean>;
 ```
 
 Returns `true` when the signature matches, `false` otherwise (including any
@@ -1071,19 +1094,33 @@ type WebhookEventType =
   | 'recovery.enrollment.completed';
 
 type WebhookEvent =
-  | { event: 'auth.success';                 timestamp: string; data: AuthSuccessPayload }
-  | { event: 'credential.revoked';           timestamp: string; data: CredentialRevokedPayload }
-  | { event: 'application.secret_rotated';   timestamp: string; data: ApplicationSecretRotatedPayload }
-  | { event: 'session.revoked';              timestamp: string; data: SessionRevokedPayload }
-  | { event: 'session.logout';               timestamp: string; data: SessionLogoutPayload }
-  | { event: 'user.locked';                  timestamp: string; data: UserLockedPayload }
-  | { event: 'identifier.linked';            timestamp: string; data: IdentifierLinkedPayload }
-  | { event: 'identifier.unlinked';          timestamp: string; data: IdentifierUnlinkedPayload }
-  | { event: 'recovery.enrollment.issued';   timestamp: string; data: RecoveryEnrollmentIssuedPayload }
-  | { event: 'recovery.enrollment.completed'; timestamp: string; data: RecoveryEnrollmentCompletedPayload };
+  | { event: 'auth.success'; timestamp: string; data: AuthSuccessPayload }
+  | { event: 'credential.revoked'; timestamp: string; data: CredentialRevokedPayload }
+  | {
+      event: 'application.secret_rotated';
+      timestamp: string;
+      data: ApplicationSecretRotatedPayload;
+    }
+  | { event: 'session.revoked'; timestamp: string; data: SessionRevokedPayload }
+  | { event: 'session.logout'; timestamp: string; data: SessionLogoutPayload }
+  | { event: 'user.locked'; timestamp: string; data: UserLockedPayload }
+  | { event: 'identifier.linked'; timestamp: string; data: IdentifierLinkedPayload }
+  | { event: 'identifier.unlinked'; timestamp: string; data: IdentifierUnlinkedPayload }
+  | {
+      event: 'recovery.enrollment.issued';
+      timestamp: string;
+      data: RecoveryEnrollmentIssuedPayload;
+    }
+  | {
+      event: 'recovery.enrollment.completed';
+      timestamp: string;
+      data: RecoveryEnrollmentCompletedPayload;
+    };
 
-type WebhookPayload<E extends WebhookEventType = WebhookEventType> =
-  Extract<WebhookEvent, { event: E }>;
+type WebhookPayload<E extends WebhookEventType = WebhookEventType> = Extract<
+  WebhookEvent,
+  { event: E }
+>;
 ```
 
 Each payload type is exported individually (see the [index barrel](#trymellonjsplatform)
@@ -1138,7 +1175,9 @@ interface Logger {
   error(message: string, meta?: Record<string, unknown>): void;
 }
 
-class ConsoleLogger implements Logger { /* forwards to `console.*` */ }
+class ConsoleLogger implements Logger {
+  /* forwards to `console.*` */
+}
 ```
 
 Inject your own implementation via `TryMellonConfig.logger` to correlate
@@ -1154,7 +1193,7 @@ function getDeviceName(aaguid: string): string | null;
 
 function resolveCredentialName(
   aaguid: string | null | undefined,
-  alias: string | null | undefined,
+  alias: string | null | undefined
 ): string;
 ```
 
@@ -1188,27 +1227,27 @@ interface TryMellonPlatformConfig {
 }
 
 interface TryMellonPlatform {
-  createSignupLink(opts: CreateSignupLinkOptions):
-    Promise<Result<CreateSignupLinkResult, TryMellonError>>;
+  createSignupLink(
+    opts: CreateSignupLinkOptions
+  ): Promise<Result<CreateSignupLinkResult, TryMellonError>>;
 
-  getSignupStatus(sessionId: string):
-    Promise<Result<SignupStatusResult, TryMellonError>>;
+  getSignupStatus(sessionId: string): Promise<Result<SignupStatusResult, TryMellonError>>;
 
   awaitSignupCompletion(
     sessionId: string,
-    opts?: AwaitSignupCompletionOptions,
+    opts?: AwaitSignupCompletionOptions
   ): Promise<Result<AwaitSignupCompletionResult, TryMellonError>>;
 }
 ```
 
 ### `createSignupLink(opts)`
 
-| Field        | Type                                              | Required | Description                                                                                                  |
-| ------------ | ------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
-| `returnUrl`  | `string`                                          | no       | https URL where the hosted page redirects on success. Omit to use polling-only coordination.                  |
-| `refreshUrl` | `string`                                          | no       | https URL fallback used when the hosted `sessionId` expires.                                                  |
-| `prefill`    | `{ companyName?: string; email?: string }`        | no       | UX prefill only — never treated as trust input.                                                               |
-| `userRole`   | `'maintainer' \| 'app_user'`                      | no       | Defaults to `'maintainer'`.                                                                                  |
+| Field        | Type                                       | Required | Description                                                                                  |
+| ------------ | ------------------------------------------ | -------- | -------------------------------------------------------------------------------------------- |
+| `returnUrl`  | `string`                                   | no       | https URL where the hosted page redirects on success. Omit to use polling-only coordination. |
+| `refreshUrl` | `string`                                   | no       | https URL fallback used when the hosted `sessionId` expires.                                 |
+| `prefill`    | `{ companyName?: string; email?: string }` | no       | UX prefill only — never treated as trust input.                                              |
+| `userRole`   | `'maintainer' \| 'app_user'`               | no       | Defaults to `'maintainer'`.                                                                  |
 
 Returns:
 
@@ -1223,12 +1262,7 @@ interface CreateSignupLinkResult {
 ### `getSignupStatus(sessionId)`
 
 ```ts
-type SignupStatus =
-  | 'pending_data'
-  | 'pending_passkey'
-  | 'completed'
-  | 'expired'
-  | 'failed';
+type SignupStatus = 'pending_data' | 'pending_passkey' | 'completed' | 'expired' | 'failed';
 
 interface SignupStatusResult {
   status: SignupStatus;
@@ -1302,19 +1336,19 @@ function prepareSiweMessage(options: SiwePrepareOptions): Result<string, TryMell
 
 ### `SiwePrepareOptions`
 
-| Field            | Type                 | Required | Description                                                                                     |
-| ---------------- | -------------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `domain`         | `string`             | yes      | RFC 3986 authority the user signs in to (e.g. `app.example.com`). No whitespace or newlines.    |
-| `address`        | `string`             | yes      | 0x-prefixed 40-char hex Ethereum address. EIP-55 checksum is the wallet's responsibility.        |
-| `chainId`        | `number`             | yes      | EIP-155 positive integer.                                                                        |
-| `uri`            | `string`             | yes      | RFC 3986 URI referring to the resource being signed in to.                                       |
-| `nonce`          | `string`             | yes      | Nonce from `client.siwe.getNonce()`. At least 8 alphanumeric chars.                              |
-| `statement`      | `string`             | no       | Human-readable assertion. ASCII printable, no newlines.                                          |
-| `issuedAt`       | `string`             | no       | ISO 8601. Defaults to `new Date().toISOString()`.                                                |
-| `expirationTime` | `string`             | no       | ISO 8601.                                                                                        |
-| `notBefore`      | `string`             | no       | ISO 8601.                                                                                        |
-| `requestId`      | `string`             | no       | Opaque correlation id.                                                                           |
-| `resources`      | `readonly string[]`  | no       | Ordered list of RFC 3986 URIs.                                                                   |
+| Field            | Type                | Required | Description                                                                                  |
+| ---------------- | ------------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `domain`         | `string`            | yes      | RFC 3986 authority the user signs in to (e.g. `app.example.com`). No whitespace or newlines. |
+| `address`        | `string`            | yes      | 0x-prefixed 40-char hex Ethereum address. EIP-55 checksum is the wallet's responsibility.    |
+| `chainId`        | `number`            | yes      | EIP-155 positive integer.                                                                    |
+| `uri`            | `string`            | yes      | RFC 3986 URI referring to the resource being signed in to.                                   |
+| `nonce`          | `string`            | yes      | Nonce from `client.siwe.getNonce()`. At least 8 alphanumeric chars.                          |
+| `statement`      | `string`            | no       | Human-readable assertion. ASCII printable, no newlines.                                      |
+| `issuedAt`       | `string`            | no       | ISO 8601. Defaults to `new Date().toISOString()`.                                            |
+| `expirationTime` | `string`            | no       | ISO 8601.                                                                                    |
+| `notBefore`      | `string`            | no       | ISO 8601.                                                                                    |
+| `requestId`      | `string`            | no       | Opaque correlation id.                                                                       |
+| `resources`      | `readonly string[]` | no       | Ordered list of RFC 3986 URIs.                                                               |
 
 ### Example
 
@@ -1346,10 +1380,10 @@ const signature = await wallet.signMessage(r.value);
 Side-effectful sub-path. Importing registers two custom elements on the global
 `customElements` registry:
 
-| Tag                         | Constant                    | Role                                                |
-| --------------------------- | --------------------------- | --------------------------------------------------- |
-| `<trymellon-auth>`          | `TRYMELLON_AUTH_TAG`        | Button + internal modal, or trigger-only mode.      |
-| `<trymellon-auth-modal>`    | `TRYMELLON_AUTH_MODAL_TAG`  | Standalone modal (hosted by the integrator).        |
+| Tag                      | Constant                   | Role                                           |
+| ------------------------ | -------------------------- | ---------------------------------------------- |
+| `<trymellon-auth>`       | `TRYMELLON_AUTH_TAG`       | Button + internal modal, or trigger-only mode. |
+| `<trymellon-auth-modal>` | `TRYMELLON_AUTH_MODAL_TAG` | Standalone modal (hosted by the integrator).   |
 
 ### Example
 
@@ -1417,10 +1451,7 @@ export function Root() {
 function SignUpButton() {
   const { execute, loading, error } = useSignUp();
   return (
-    <button
-      disabled={loading}
-      onClick={() => execute({ externalUserId: 'user_42' })}
-    >
+    <button disabled={loading} onClick={() => execute({ externalUserId: 'user_42' })}>
       {loading ? 'Signing up…' : 'Sign up'}
       {error && <span>{error.message}</span>}
     </button>
@@ -1485,87 +1516,87 @@ is a `TryMellonErrorCode` literal union.
 
 ### Core
 
-| Code                      | Meaning                                                                   |
-| ------------------------- | ------------------------------------------------------------------------- |
-| `NOT_SUPPORTED`           | WebAuthn is not available in this environment.                            |
-| `USER_CANCELLED`          | The user dismissed the WebAuthn prompt.                                    |
-| `PASSKEY_NOT_FOUND`       | No passkey matched the allowCredentials list.                              |
-| `SESSION_EXPIRED`         | Session or challenge is no longer valid.                                   |
-| `NETWORK_FAILURE`         | Underlying `fetch` or DNS layer failed.                                    |
-| `INVALID_ARGUMENT`        | Validation failed client-side or the backend rejected the payload.         |
-| `TIMEOUT`                 | Deadline reached (HTTP timeout, polling budget, etc.).                     |
-| `ABORT_ERROR`             | Aborted via `AbortSignal` or user-initiated.                               |
-| `CHALLENGE_MISMATCH`      | Stale or replayed WebAuthn challenge.                                      |
-| `RATE_LIMIT_EXCEEDED`     | Client hit the server rate limit.                                          |
-| `FORBIDDEN`               | Caller lacks permission for the action.                                    |
-| `NOT_FOUND`               | Requested resource does not exist.                                         |
-| `TENANT_INACTIVE`         | Target tenant is suspended.                                                |
-| `INVITATION_NOT_FOUND`    | Invitation was consumed, revoked, or never existed.                        |
-| `SERVER_ERROR`            | Unspecified 5xx from the API.                                              |
-| `UNKNOWN_ERROR`           | Fallback when no mapping applies.                                          |
+| Code                   | Meaning                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| `NOT_SUPPORTED`        | WebAuthn is not available in this environment.                     |
+| `USER_CANCELLED`       | The user dismissed the WebAuthn prompt.                            |
+| `PASSKEY_NOT_FOUND`    | No passkey matched the allowCredentials list.                      |
+| `SESSION_EXPIRED`      | Session or challenge is no longer valid.                           |
+| `NETWORK_FAILURE`      | Underlying `fetch` or DNS layer failed.                            |
+| `INVALID_ARGUMENT`     | Validation failed client-side or the backend rejected the payload. |
+| `TIMEOUT`              | Deadline reached (HTTP timeout, polling budget, etc.).             |
+| `ABORT_ERROR`          | Aborted via `AbortSignal` or user-initiated.                       |
+| `CHALLENGE_MISMATCH`   | Stale or replayed WebAuthn challenge.                              |
+| `RATE_LIMIT_EXCEEDED`  | Client hit the server rate limit.                                  |
+| `FORBIDDEN`            | Caller lacks permission for the action.                            |
+| `NOT_FOUND`            | Requested resource does not exist.                                 |
+| `TENANT_INACTIVE`      | Target tenant is suspended.                                        |
+| `INVITATION_NOT_FOUND` | Invitation was consumed, revoked, or never existed.                |
+| `SERVER_ERROR`         | Unspecified 5xx from the API.                                      |
+| `UNKNOWN_ERROR`        | Fallback when no mapping applies.                                  |
 
 ### Enrollment / Bridge
 
-| Code                      | Meaning                                                                   |
-| ------------------------- | ------------------------------------------------------------------------- |
-| `TICKET_NOT_FOUND`        | Enrollment ticket is missing or invalid.                                   |
-| `TICKET_EXPIRED`          | Enrollment ticket TTL elapsed.                                             |
-| `TICKET_ALREADY_USED`     | Ticket was redeemed previously.                                            |
-| `PIN_MISMATCH`            | Bridge presence PIN is wrong.                                              |
-| `PIN_LOCKED`              | Bridge PIN locked after too many attempts.                                 |
-| `BRIDGE_SESSION_EXPIRED`  | Bridge session TTL elapsed.                                                |
+| Code                     | Meaning                                    |
+| ------------------------ | ------------------------------------------ |
+| `TICKET_NOT_FOUND`       | Enrollment ticket is missing or invalid.   |
+| `TICKET_EXPIRED`         | Enrollment ticket TTL elapsed.             |
+| `TICKET_ALREADY_USED`    | Ticket was redeemed previously.            |
+| `PIN_MISMATCH`           | Bridge presence PIN is wrong.              |
+| `PIN_LOCKED`             | Bridge PIN locked after too many attempts. |
+| `BRIDGE_SESSION_EXPIRED` | Bridge session TTL elapsed.                |
 
 ### Action Signing
 
-| Code                       | Meaning                                                                  |
-| -------------------------- | ------------------------------------------------------------------------ |
-| `INVALID_STATE`            | `action.sign` called without an active session.                           |
-| `ACTION_CHALLENGE_EXPIRED` | Action challenge TTL elapsed — request a new one.                         |
-| `ACTION_ALREADY_CLAIMED`   | Challenge was already consumed.                                           |
-| `ACTION_PAYLOAD_MISMATCH`  | Signed data does not match the requested action.                          |
+| Code                       | Meaning                                           |
+| -------------------------- | ------------------------------------------------- |
+| `INVALID_STATE`            | `action.sign` called without an active session.   |
+| `ACTION_CHALLENGE_EXPIRED` | Action challenge TTL elapsed — request a new one. |
+| `ACTION_ALREADY_CLAIMED`   | Challenge was already consumed.                   |
+| `ACTION_PAYLOAD_MISMATCH`  | Signed data does not match the requested action.  |
 
 ### OTP / JWT / Custom claims
 
-| Code                       | Meaning                                                                  |
-| -------------------------- | ------------------------------------------------------------------------ |
-| `OTP_INVALID_OR_EXPIRED`   | Verification code was wrong or has expired.                               |
-| `SECRET_ROTATION_FORBIDDEN`| Caller cannot rotate the application secret.                              |
-| `JWT_KID_MISMATCH`         | JWT `kid` not found in JWKS, or signature invalid.                        |
-| `INTROSPECTION_FAILED`     | Token introspection endpoint returned an error.                           |
-| `CUSTOM_CLAIM_NOT_ALLOWED` | A claim key is not in the app `custom_claims_schema`.                     |
-| `CUSTOM_CLAIMS_TOO_LARGE`  | Custom claims exceed 10 keys or 2 KB serialised.                          |
+| Code                        | Meaning                                               |
+| --------------------------- | ----------------------------------------------------- |
+| `OTP_INVALID_OR_EXPIRED`    | Verification code was wrong or has expired.           |
+| `SECRET_ROTATION_FORBIDDEN` | Caller cannot rotate the application secret.          |
+| `JWT_KID_MISMATCH`          | JWT `kid` not found in JWKS, or signature invalid.    |
+| `INTROSPECTION_FAILED`      | Token introspection endpoint returned an error.       |
+| `CUSTOM_CLAIM_NOT_ALLOWED`  | A claim key is not in the app `custom_claims_schema`. |
+| `CUSTOM_CLAIMS_TOO_LARGE`   | Custom claims exceed 10 keys or 2 KB serialised.      |
 
 ### Identity Linking (preset `web3`)
 
-| Code                            | Meaning                                                             |
-| ------------------------------- | ------------------------------------------------------------------- |
-| `LINK_CHALLENGE_NOT_FOUND`      | Link challenge expired or was not found.                             |
-| `LINK_OTP_INVALID`              | OTP entered is wrong.                                                |
-| `LINK_OTP_EXPIRED`              | OTP TTL elapsed.                                                     |
-| `IDENTIFIER_ALREADY_LINKED`     | Identifier already attached to another account.                       |
-| `IDENTIFIER_NOT_OWNED`          | Identifier belongs to a different user.                               |
-| `EMAIL_ALREADY_TAKEN`           | Email already associated with an account in this tenant.             |
-| `UNLINK_LAST_IDENTIFIER_DENIED` | Cannot unlink the last identifier of an anonymous user.               |
+| Code                            | Meaning                                                  |
+| ------------------------------- | -------------------------------------------------------- |
+| `LINK_CHALLENGE_NOT_FOUND`      | Link challenge expired or was not found.                 |
+| `LINK_OTP_INVALID`              | OTP entered is wrong.                                    |
+| `LINK_OTP_EXPIRED`              | OTP TTL elapsed.                                         |
+| `IDENTIFIER_ALREADY_LINKED`     | Identifier already attached to another account.          |
+| `IDENTIFIER_NOT_OWNED`          | Identifier belongs to a different user.                  |
+| `EMAIL_ALREADY_TAKEN`           | Email already associated with an account in this tenant. |
+| `UNLINK_LAST_IDENTIFIER_DENIED` | Cannot unlink the last identifier of an anonymous user.  |
 
 ### SIWE (preset `web3`)
 
-| Code                       | Meaning                                                                  |
-| -------------------------- | ------------------------------------------------------------------------ |
-| `SIWE_NONCE_EXPIRED`       | SIWE nonce expired — request a new one.                                   |
-| `SIWE_NONCE_REPLAY`        | SIWE nonce was already consumed.                                          |
-| `SIWE_SIGNATURE_INVALID`   | Signature verification failed.                                            |
-| `SIWE_MESSAGE_MALFORMED`   | Message is not EIP-4361 canonical.                                        |
-| `SIWE_CHAIN_NOT_ALLOWED`   | Chain id not in the app allowlist.                                        |
-| `SIWE_DOMAIN_MISMATCH`     | Message `domain` ≠ expected domain.                                       |
-| `SIWE_ADDRESS_MISMATCH`    | Recovered address ≠ declared address.                                     |
+| Code                     | Meaning                                 |
+| ------------------------ | --------------------------------------- |
+| `SIWE_NONCE_EXPIRED`     | SIWE nonce expired — request a new one. |
+| `SIWE_NONCE_REPLAY`      | SIWE nonce was already consumed.        |
+| `SIWE_SIGNATURE_INVALID` | Signature verification failed.          |
+| `SIWE_MESSAGE_MALFORMED` | Message is not EIP-4361 canonical.      |
+| `SIWE_CHAIN_NOT_ALLOWED` | Chain id not in the app allowlist.      |
+| `SIWE_DOMAIN_MISMATCH`   | Message `domain` ≠ expected domain.     |
+| `SIWE_ADDRESS_MISMATCH`  | Recovered address ≠ declared address.   |
 
 ### Recovery
 
-| Code                                  | Meaning                                                         |
-| ------------------------------------- | --------------------------------------------------------------- |
-| `ANONYMOUS_RECOVERY_NOT_AVAILABLE`    | Anonymous accounts cannot be recovered.                          |
-| `RECOVERY_USER_NOT_FOUND`             | Target user for B2B recovery enrollment does not exist.          |
-| `RECOVERY_TICKET_LIMIT_EXCEEDED`      | Maximum recovery tickets already issued for this user.           |
+| Code                               | Meaning                                                 |
+| ---------------------------------- | ------------------------------------------------------- |
+| `ANONYMOUS_RECOVERY_NOT_AVAILABLE` | Anonymous accounts cannot be recovered.                 |
+| `RECOVERY_USER_NOT_FOUND`          | Target user for B2B recovery enrollment does not exist. |
+| `RECOVERY_TICKET_LIMIT_EXCEEDED`   | Maximum recovery tickets already issued for this user.  |
 
 ### Error constructors
 
