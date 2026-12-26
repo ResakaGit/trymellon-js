@@ -44,16 +44,24 @@ export function optionalString(obj: Record<string, unknown>, key: string): strin
 
 // DRY Helpers for common TryMellon objects
 
-export function validateChallengeRP(rp: unknown, data: unknown): Result<true, TryMellonError> {
+export function validateChallengeRP(
+  rp: unknown,
+  data: unknown,
+  field = 'challenge'
+): Result<true, TryMellonError> {
   if (!isObject(rp) || !isString(rp.name) || !isString(rp.id)) {
-    return validationError('Invalid API response: challenge.rp must have name and id strings', {
+    return validationError(`Invalid API response: ${field}.rp must have name and id strings`, {
       originalData: data,
     });
   }
   return ok(true);
 }
 
-export function validateChallengeUser(user: unknown, data: unknown): Result<true, TryMellonError> {
+export function validateChallengeUser(
+  user: unknown,
+  data: unknown,
+  field = 'challenge'
+): Result<true, TryMellonError> {
   if (
     !isObject(user) ||
     !isString(user.id) ||
@@ -61,7 +69,7 @@ export function validateChallengeUser(user: unknown, data: unknown): Result<true
     !isString(user.displayName)
   ) {
     return validationError(
-      'Invalid API response: challenge.user must have id, name, displayName strings',
+      `Invalid API response: ${field}.user must have id, name, displayName strings`,
       { originalData: data }
     );
   }
@@ -70,10 +78,11 @@ export function validateChallengeUser(user: unknown, data: unknown): Result<true
 
 export function validatePubKeyCredParams(
   params: unknown,
-  data: unknown
+  data: unknown,
+  field = 'challenge'
 ): Result<true, TryMellonError> {
   if (!isArray(params)) {
-    return validationError('Invalid API response: challenge.pubKeyCredParams must be array', {
+    return validationError(`Invalid API response: ${field}.pubKeyCredParams must be array`, {
       originalData: data,
     });
   }
@@ -89,8 +98,8 @@ export function validatePubKeyCredParams(
 }
 
 /**
- * Parsed shape of a "register start" challenge (shared by register and enrollment validators).
- * Single source of truth for the validation sequence; avoids duplicating challenge validation.
+ * Parsed shape of the WebAuthn creation options sent by the server (shared by register and
+ * enrollment validators). Single source of truth; avoids duplicating their validation.
  */
 export interface ParsedRegisterChallengeShape {
   rp: { name: string; id: string };
@@ -102,10 +111,7 @@ export interface ParsedRegisterChallengeShape {
   authenticatorSelection?: Record<string, unknown>;
 }
 
-/**
- * Pure, stateless validation of "start response with register challenge".
- * Used by validateRegisterStartResponse and validateEnrollmentStartResponse (DRY).
- */
+/** Pure, stateless validation of the "register start" response. */
 export function validateRegisterStartShape(
   data: unknown
 ): Result<{ session_id: string; challenge: ParsedRegisterChallengeShape }, TryMellonError> {
@@ -121,41 +127,59 @@ export function validateRegisterStartShape(
     });
   }
 
-  const challenge = required(data, 'challenge');
-  if (!isObject(challenge)) {
-    return validationError('Invalid API response: challenge must be object', {
-      field: 'challenge',
+  const challenge = validateCreationOptionsShape(required(data, 'challenge'), data);
+  if (!challenge.ok) return challenge;
+
+  return ok({ session_id, challenge: challenge.value });
+}
+
+/**
+ * Pure, stateless validation of WebAuthn creation options.
+ *
+ * @param options - The creation options object found in the response.
+ * @param data - The whole response, kept in the error details.
+ * @param field - Response key that holds the options, used in error messages.
+ */
+export function validateCreationOptionsShape(
+  options: unknown,
+  data: unknown,
+  field = 'challenge'
+): Result<ParsedRegisterChallengeShape, TryMellonError> {
+  if (!isObject(options)) {
+    return validationError(`Invalid API response: ${field} must be object`, {
+      field,
       originalData: data,
     });
   }
 
-  const rpResult = validateChallengeRP(required(challenge, 'rp'), data);
+  const rpResult = validateChallengeRP(required(options, 'rp'), data, field);
   if (!rpResult.ok) return rpResult;
 
-  const userResult = validateChallengeUser(required(challenge, 'user'), data);
+  const userResult = validateChallengeUser(required(options, 'user'), data, field);
   if (!userResult.ok) return userResult;
 
-  const challengeStr = required(challenge, 'challenge');
+  const challengeStr = required(options, 'challenge');
   if (!isString(challengeStr)) {
-    return validationError('Invalid API response: challenge.challenge must be string', {
+    return validationError(`Invalid API response: ${field}.challenge must be string`, {
       originalData: data,
     });
   }
 
   const pubKeyCredParamsResult = validatePubKeyCredParams(
-    required(challenge, 'pubKeyCredParams'),
-    data
+    required(options, 'pubKeyCredParams'),
+    data,
+    field
   );
   if (!pubKeyCredParamsResult.ok) return pubKeyCredParamsResult;
 
-  const timeout = challenge.timeout;
+  const timeout = options.timeout;
   if (timeout !== undefined && !isNumber(timeout)) {
-    return validationError('Invalid API response: challenge.timeout must be number', {
+    return validationError(`Invalid API response: ${field}.timeout must be number`, {
       originalData: data,
     });
   }
 
-  const excludeCredentials = challenge.excludeCredentials;
+  const excludeCredentials = options.excludeCredentials;
   if (excludeCredentials !== undefined) {
     if (!isArray(excludeCredentials)) {
       return validationError('Invalid API response: excludeCredentials must be array', {
@@ -176,7 +200,7 @@ export function validateRegisterStartShape(
     }
   }
 
-  const authenticatorSelection = challenge.authenticatorSelection;
+  const authenticatorSelection = options.authenticatorSelection;
   if (authenticatorSelection !== undefined && !isObject(authenticatorSelection)) {
     return validationError('Invalid API response: authenticatorSelection must be object', {
       originalData: data,
@@ -184,22 +208,17 @@ export function validateRegisterStartShape(
   }
 
   return ok({
-    session_id,
-    challenge: {
-      rp: challenge.rp as ParsedRegisterChallengeShape['rp'],
-      user: challenge.user as ParsedRegisterChallengeShape['user'],
-      challenge: challengeStr,
-      pubKeyCredParams:
-        challenge.pubKeyCredParams as ParsedRegisterChallengeShape['pubKeyCredParams'],
-      ...(timeout !== undefined && { timeout }),
-      ...(excludeCredentials !== undefined && {
-        excludeCredentials:
-          excludeCredentials as ParsedRegisterChallengeShape['excludeCredentials'],
-      }),
-      ...(authenticatorSelection !== undefined && {
-        authenticatorSelection,
-      }),
-    },
+    rp: options.rp as ParsedRegisterChallengeShape['rp'],
+    user: options.user as ParsedRegisterChallengeShape['user'],
+    challenge: challengeStr,
+    pubKeyCredParams: options.pubKeyCredParams as ParsedRegisterChallengeShape['pubKeyCredParams'],
+    ...(timeout !== undefined && { timeout }),
+    ...(excludeCredentials !== undefined && {
+      excludeCredentials: excludeCredentials as ParsedRegisterChallengeShape['excludeCredentials'],
+    }),
+    ...(authenticatorSelection !== undefined && {
+      authenticatorSelection,
+    }),
   });
 }
 

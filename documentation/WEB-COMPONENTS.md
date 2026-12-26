@@ -129,18 +129,18 @@ To show a **scannable QR**, the host must:
 
 Listen on the WC **element** (not on `document`), so the token is not exposed to third-party scripts.
 
-| Event                 | Detail                                                   | Description                                                     |
-| --------------------- | -------------------------------------------------------- | --------------------------------------------------------------- |
-| `mellon:open`         | `{}`                                                     | Modal opened                                                    |
-| `mellon:close`        | `{ reason: 'success' \| 'cancel' \| 'error' \| 'user' }` | Modal closed                                                    |
-| `mellon:open-request` | `{}`                                                     | Button click (when `action="open-modal"`)                       |
-| `mellon:start`        | `{ operation }`                                          | Auth operation started (`'signUp' \| 'signIn' \| 'enroll'`)     |
-| `mellon:success`      | `{ token, user, nonce? }`                                | Auth succeeded                                                  |
-| `mellon:error`        | `{ error }`                                              | Auth error (`error.code: TryMellonErrorCode`)                   |
-| `mellon:cancelled`    | `{}`                                                     | Auth cancelled                                                  |
-| `mellon:fallback`     | `{ operation?, fallbackType? }`                          | Fallback (email/QR) triggered                                   |
-| `mellon:tab-change`   | `{ tab }`                                                | Tab change                                                      |
-| `mellon:context-ready`| `{ contextHash }`                                        | SHA-256 context hash bound to this enrollment session is ready  |
+| Event                  | Detail                                                   | Description                                                    |
+| ---------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+| `mellon:open`          | `{}`                                                     | Modal opened                                                   |
+| `mellon:close`         | `{ reason: 'success' \| 'cancel' \| 'error' \| 'user' }` | Modal closed                                                   |
+| `mellon:open-request`  | `{}`                                                     | Button click (when `action="open-modal"`)                      |
+| `mellon:start`         | `{ operation }`                                          | Auth operation started (`'signUp' \| 'signIn' \| 'enroll'`)    |
+| `mellon:success`       | `{ token, user, nonce? }`                                | Auth succeeded                                                 |
+| `mellon:error`         | `{ error }`                                              | Auth error (`error.code: TryMellonErrorCode`)                  |
+| `mellon:cancelled`     | `{}`                                                     | Auth cancelled                                                 |
+| `mellon:fallback`      | `{ operation?, fallbackType? }`                          | Fallback (email/QR) triggered                                  |
+| `mellon:tab-change`    | `{ tab }`                                                | Tab change                                                     |
+| `mellon:context-ready` | `{ contextHash }`                                        | SHA-256 context hash bound to this enrollment session is ready |
 
 ### Example: send token to backend
 

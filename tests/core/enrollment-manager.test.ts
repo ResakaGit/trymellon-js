@@ -27,7 +27,7 @@ function createFakePublicKeyCredential(): PublicKeyCredential {
 
 const validStartResponse: EnrollmentStartResponse = {
   session_id: 'sess_enroll_1',
-  challenge: {
+  registration_options: {
     rp: { name: 'R', id: 'r.com' },
     user: { id: 'dXNlcl8x', name: 'u', displayName: 'U' },
     challenge: 'Y2hhbGxlbmdl',
@@ -62,7 +62,7 @@ describe('EnrollmentManager', () => {
   });
 
   describe('enroll', () => {
-    it('happy path: startEnrollment with ticketId + contextHash, credentials.create, finishEnrollment with credential + context_hash, returns ok(EnrollmentResult)', async () => {
+    it('happy path: startEnrollment with ticketId, credentials.create, finishEnrollment with registration_response + context_hash, returns ok(EnrollmentResult)', async () => {
       mockApiClient.startEnrollment.mockResolvedValue(ok(validStartResponse));
       mockApiClient.finishEnrollment.mockResolvedValue(ok(validFinishResponse));
       vi.stubGlobal('navigator', {
@@ -81,17 +81,30 @@ describe('EnrollmentManager', () => {
         expect(result.value.credentialId).toBe('cred_1');
         expect(result.value.userId).toBe('user_uuid_1');
       }
-      expect(mockApiClient.startEnrollment).toHaveBeenCalledWith('ticket_abc', FIXED_CONTEXT_HASH);
-      expect(mockApiClient.finishEnrollment).toHaveBeenCalledWith(
-        'ticket_abc',
-        expect.objectContaining({
-          context_hash: FIXED_CONTEXT_HASH,
-          credential: expect.objectContaining({
-            id: 'cred_test_1',
-            type: 'public-key',
-          }),
-        })
-      );
+      expect(mockApiClient.startEnrollment).toHaveBeenCalledWith('ticket_abc');
+      expect(mockApiClient.finishEnrollment).toHaveBeenCalledWith('ticket_abc', {
+        context_hash: FIXED_CONTEXT_HASH,
+        registration_response: expect.objectContaining({
+          id: 'cred_test_1',
+          type: 'public-key',
+        }),
+      });
+    });
+
+    it('customClaims → err(INVALID_ARGUMENT) without calling the API', async () => {
+      const manager = new EnrollmentManager(mockApiClient as unknown as ApiClient);
+      const result = await manager.enroll({
+        ticketId: 'ticket_claims',
+        customClaims: { plan: 'pro' },
+      });
+
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error.code).toBe('INVALID_ARGUMENT');
+        expect(result.error.details).toMatchObject({ field: 'customClaims' });
+      }
+      expect(mockApiClient.startEnrollment).not.toHaveBeenCalled();
+      expect(mockApiClient.finishEnrollment).not.toHaveBeenCalled();
     });
 
     it('user cancels ceremony (create throws NotAllowedError) → err(USER_CANCELLED)', async () => {
@@ -128,7 +141,7 @@ describe('EnrollmentManager', () => {
       expect(mockApiClient.finishEnrollment).not.toHaveBeenCalled();
     });
 
-    it('context hash included in startEnrollment and finishEnrollment request body', async () => {
+    it('context hash is sent to finishEnrollment only', async () => {
       mockApiClient.startEnrollment.mockResolvedValue(ok(validStartResponse));
       mockApiClient.finishEnrollment.mockResolvedValue(ok(validFinishResponse));
       vi.stubGlobal('navigator', {
@@ -141,7 +154,7 @@ describe('EnrollmentManager', () => {
       const manager = new EnrollmentManager(mockApiClient as unknown as ApiClient);
       await manager.enroll({ ticketId: 'ticket_ctx' });
 
-      expect(mockApiClient.startEnrollment).toHaveBeenCalledWith('ticket_ctx', FIXED_CONTEXT_HASH);
+      expect(mockApiClient.startEnrollment).toHaveBeenCalledWith('ticket_ctx');
       const finishCall = mockApiClient.finishEnrollment.mock.calls[0];
       expect(finishCall[1].context_hash).toBe(FIXED_CONTEXT_HASH);
     });

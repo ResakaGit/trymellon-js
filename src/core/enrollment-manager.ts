@@ -1,7 +1,7 @@
 import type { ApiClient } from './api';
 import type { Result } from '../utils/result';
 import { ok, err } from '../utils/result';
-import { createError } from '../errors';
+import { createError, createInvalidArgumentError } from '../errors';
 import type { TryMellonError } from '../errors';
 import type { EnrollOptions, EnrollmentResult } from '../types';
 import type { StorageLike } from './context-hash';
@@ -18,25 +18,28 @@ export class EnrollmentManager {
     if (options.signal?.aborted) {
       return err(createError('ABORT_ERROR', 'Operation aborted by user or timeout'));
     }
+    // Rejected rather than dropped, so the caller never assumes the claims were applied.
+    if (options.customClaims) {
+      return err(createInvalidArgumentError('customClaims', 'not supported by enroll()'));
+    }
 
     const effectiveStorage: StorageLike =
       this.storage ??
       (typeof sessionStorage !== 'undefined' ? sessionStorage : createInMemoryStorage());
     const contextHash = getOrCreateContextHash(effectiveStorage);
 
-    const startResult = await this.apiClient.startEnrollment(options.ticketId, contextHash);
+    const startResult = await this.apiClient.startEnrollment(options.ticketId);
     if (!startResult.ok) return err(startResult.error);
 
     const credentialResult = await createAndSerializeCredentialForRegister(
-      startResult.value.challenge,
+      startResult.value.registration_options,
       options.signal
     );
     if (!credentialResult.ok) return err(credentialResult.error);
 
     const finishResult = await this.apiClient.finishEnrollment(options.ticketId, {
-      credential: credentialResult.value,
+      registration_response: credentialResult.value,
       context_hash: contextHash,
-      ...(options.customClaims && { custom_claims: options.customClaims }),
     });
     if (!finishResult.ok) return err(finishResult.error);
 

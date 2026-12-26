@@ -7,17 +7,34 @@ import {
   isString,
   required,
   validationError,
-  validateRegisterStartShape,
+  validateCreationOptionsShape,
 } from './helpers';
 
 export function validateEnrollmentStartResponse(
   data: unknown
 ): Result<EnrollmentStartResponse, TryMellonError> {
-  const shape = validateRegisterStartShape(data);
-  if (!shape.ok) return shape;
+  if (!isObject(data)) {
+    return validationError('Invalid API response: expected object', { originalData: data });
+  }
+
+  const session_id = required(data, 'session_id');
+  if (!isString(session_id)) {
+    return validationError('Invalid API response: session_id must be string', {
+      field: 'session_id',
+      originalData: data,
+    });
+  }
+
+  const options = validateCreationOptionsShape(
+    required(data, 'registration_options'),
+    data,
+    'registration_options'
+  );
+  if (!options.ok) return options;
+
   return ok({
-    session_id: shape.value.session_id,
-    challenge: shape.value.challenge as EnrollmentStartResponse['challenge'],
+    session_id,
+    registration_options: options.value as EnrollmentStartResponse['registration_options'],
   });
 }
 

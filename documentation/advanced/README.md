@@ -23,10 +23,10 @@ backend repo for the canonical surface design.
 
 ## Accepted presets
 
-| Preset          | Unlocks                                                        |
-| --------------- | -------------------------------------------------------------- |
+| Preset             | Unlocks                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `'saas'` (default) | Passkey-only surface: `signUp`, `signIn`, `enroll`, `otp`, `session`, `capabilities`, `bridge`, `crossDevice`, `action`, `passkey.recover`. |
-| `'web3'`        | Everything in `'saas'` **plus** `client.identity.*` and `client.siwe.*`. See [`web3.md`](./web3.md). |
+| `'web3'`           | Everything in `'saas'` **plus** `client.identity.*` and `client.siwe.*`. See [`web3.md`](./web3.md).                                        |
 
 Any other value for `preset` raises `INVALID_ARGUMENT` at client creation. New presets ship
 only when the backend endpoints behind them are stable.
