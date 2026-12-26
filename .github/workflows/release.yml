@@ -12,7 +12,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      # Trusted publishing: npm trusts this workflow, so there is no token to store or renew.
+      # Lets npm trust this workflow without a token, once the package has a trusted publisher.
       id-token: write
     steps:
       - name: Checkout
@@ -48,4 +48,6 @@ jobs:
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Used while there is no trusted publisher. It expires: renew it in Settings > Secrets.
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npx semantic-release
