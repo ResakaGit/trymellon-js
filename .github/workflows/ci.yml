@@ -140,7 +140,7 @@ jobs:
 
   build:
     name: Build
-    needs: [lint, typecheck-and-test, security-audit]
+    needs: [lint, typecheck-and-test]
     runs-on: ubuntu-latest
     permissions:
       contents: read
