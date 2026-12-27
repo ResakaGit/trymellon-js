@@ -1,5 +1,5 @@
 /**
- * E.10 E2E fixture: integrador monta <trymellon-auth> con atributos; Vitest + happy-dom.
+ * E.10 E2E fixture: integrador monta <trymellon-auth> con atributos; Vitest + jsdom.
  * Verifica: shadowRoot, render del WC, flujo getClientStatus → READY_LOGIN y evento mellon:start.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';

@@ -24,7 +24,7 @@ describe('ui/adapters/styles.adapter', () => {
 
   it('createConstructableStylesheet returns null or CSSStyleSheet without throwing', () => {
     const sheet = createConstructableStylesheet();
-    // In happy-dom this may be null; we only assert that it does not throw and, when present, is a CSSStyleSheet.
+    // In jsdom this may be null; we only assert that it does not throw and, when present, is a CSSStyleSheet.
     if (sheet) {
       expect(sheet).toBeInstanceOf(CSSStyleSheet);
     } else {

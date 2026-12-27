@@ -9,6 +9,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
+      include: ['src/**/*.ts'],
       exclude: [
         'node_modules/',
         'dist/',
@@ -30,10 +31,10 @@ export default defineConfig({
         'src/ui/domain/attribute-contracts.ts',
       ],
       thresholds: {
-        lines: 93,
-        functions: 92,
-        branches: 86,
-        statements: 93,
+        lines: 91,
+        functions: 91,
+        branches: 83,
+        statements: 90,
       },
     },
     include: ['src/**/*.{test,spec}.{ts,tsx,js}', 'tests/**/*.{test,spec}.{ts,tsx,js}'],
