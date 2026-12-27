@@ -47,7 +47,7 @@ CI runs several jobs; you can reproduce them locally with these commands.
 | **Lint**             | `npm run lint`                      | ESLint on the codebase.                                                                                                                   |
 | **Format**           | `npm run format:check`              | Prettier in check mode.                                                                                                                   |
 | **Typecheck**        | `npm run typecheck`                 | `tsc --noEmit`.                                                                                                                           |
-| **Dependency audit** | `npm run audit:ci`                  | What users install fails on high; development tools fail on critical.                                                                                       |
+| **Dependency audit** | `npm run audit:ci`                  | What users install fails on high; development tools fail on critical.                                                                     |
 | **Workflow lint**    | `npm run lint:workflows`            | Validates `.github/workflows` YAML with actionlint. If actionlint is not in PATH, the script downloads it to `scripts/.cache/actionlint`. |
 
 **Recommendation before a PR:** run at least `npm run lint`, `npm run typecheck`, and `npm run test:coverage`. Optional: `npm run test:angular`, `npm run test:e2e`, `npm run audit:ci`, `npm run lint:workflows`.
