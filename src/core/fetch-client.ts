@@ -9,7 +9,7 @@ import {
   type TryMellonError,
   type TryMellonErrorCode,
 } from '../errors';
-import { RETRY_DELAY_CAP_MS } from './constants';
+import { ORIGIN_NOT_ALLOWED_DOCS_URL, RETRY_DELAY_CAP_MS } from './constants';
 
 /** Fintech success envelope: { ok: true, data: T } */
 function isEnvelopeSuccess(data: unknown): data is { ok: true; data: unknown } {
@@ -33,8 +33,7 @@ function isEnvelopeError(data: unknown): data is {
   return typeof err.code === 'string' && typeof err.message === 'string';
 }
 
-/** Fallback when backend does not send hint/docs_url. Must stay in sync with backend docs. */
-const ORIGIN_NOT_ALLOWED_DOCS_URL = 'https://trymellon.com/docs/getting-started#allowed-origins';
+/** Fallback when backend does not send a hint. */
 const ORIGIN_NOT_ALLOWED_HINT_FALLBACK =
   'Add your origin to allowed origins in the TryMellon dashboard.';
 function warnOriginNotAllowed(raw: {

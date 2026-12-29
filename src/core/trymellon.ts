@@ -382,9 +382,11 @@ export class TryMellon {
   }
 
   otp = {
+    /** @deprecated The server refuses codes by email (403). To recover an account, use `enroll` with a ticket. */
     send: async (options: EmailFallbackStartOptions): Promise<Result<void, TryMellonError>> => {
       return this.apiClient.startEmailFallback(options);
     },
+    /** @deprecated The server refuses codes by email (403). To recover an account, use `enroll` with a ticket. */
     verify: async (
       options: EmailFallbackVerifyOptions
     ): Promise<Result<EmailFallbackVerifyResult, TryMellonError>> => {
@@ -403,6 +405,7 @@ export class TryMellon {
 
   crossDevice = {
     start: () => this.crossDeviceManager.init(),
+    /** @deprecated The API has no registration by QR (404). `signUp` already offers the phone in the browser's dialog. */
     startRegistration: (options?: { externalUserId?: string }) =>
       this.crossDeviceManager.initRegistration(options ?? {}),
     waitForCompletion: (sessionId: string, signal?: AbortSignal, pollingToken?: string | null) =>
@@ -412,6 +415,7 @@ export class TryMellon {
   };
 
   passkey = {
+    /** @deprecated The server refuses codes by email (403). Use `enroll` with a ticket issued by your server. */
     recover: (options: RecoverAccountOptions) => this.recoveryService.recover(options),
   };
 

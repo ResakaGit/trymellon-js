@@ -2,7 +2,7 @@ import type { Result } from '../utils/result';
 import type { TryMellonError } from '../errors';
 
 export interface TryMellonPlatformConfig {
-  /** @default https://api.trymellon.com */
+  /** @default https://api.trymellonauth.com */
   apiBaseUrl?: string;
 }
 

@@ -2,7 +2,7 @@
 
 This folder documents **opt-in** features that are not part of the default `preset: 'saas'` core.
 It exists to keep the getting-started surface of the SDK small: README and top-level `API.md` show
-only `signUp`, `signIn`, `enroll`, `otp`, `session` and `capabilities` — the 90% path.
+only `signUp`, `signIn`, `enroll`, `session` and `capabilities` — the 90% path.
 
 Everything here requires either a non-default preset or an additional namespace that the
 integrator explicitly imports.
@@ -23,10 +23,10 @@ backend repo for the canonical surface design.
 
 ## Accepted presets
 
-| Preset             | Unlocks                                                                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `'saas'` (default) | Passkey-only surface: `signUp`, `signIn`, `enroll`, `otp`, `session`, `capabilities`, `bridge`, `crossDevice`, `action`, `passkey.recover`. |
-| `'web3'`           | Everything in `'saas'` **plus** `client.identity.*` and `client.siwe.*`. See [`web3.md`](./web3.md).                                        |
+| Preset             | Unlocks                                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `'saas'` (default) | Passkey-only surface: `signUp`, `signIn`, `enroll`, `session`, `capabilities`, `bridge`, `crossDevice`, `action`. |
+| `'web3'`           | Everything in `'saas'` **plus** `client.identity.*` and `client.siwe.*`. See [`web3.md`](./web3.md).              |
 
 Any other value for `preset` raises `INVALID_ARGUMENT` at client creation. New presets ship
 only when the backend endpoints behind them are stable.

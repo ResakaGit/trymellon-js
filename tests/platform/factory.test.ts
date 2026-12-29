@@ -43,7 +43,7 @@ describe('createPlatform · createSignupLink', () => {
           data: {
             session_id: 'sess-uuid',
             hosted_url:
-              'https://trymellon.com/signup/sess-uuid?return=https%3A%2F%2Fintegrator.com%2Fdone',
+              'https://trymellonauth.com/signup/sess-uuid?return=https%3A%2F%2Fintegrator.com%2Fdone',
             expires_in: 900,
           },
         },
@@ -51,7 +51,7 @@ describe('createPlatform · createSignupLink', () => {
     ]);
     vi.stubGlobal('fetch', mock);
 
-    const platform = createPlatform({ apiBaseUrl: 'https://api.trymellon.com' });
+    const platform = createPlatform({ apiBaseUrl: 'https://api.trymellonauth.com' });
     const result = await platform.createSignupLink({
       returnUrl: 'https://integrator.com/done',
       userRole: 'maintainer',
@@ -110,7 +110,7 @@ describe('createPlatform · awaitSignupCompletion', () => {
       {
         body: {
           ok: true,
-          data: { status: 'completed', hosted_url: 'https://trymellon.com/signup/x' },
+          data: { status: 'completed', hosted_url: 'https://trymellonauth.com/signup/x' },
         },
       },
     ]);

@@ -1,8 +1,15 @@
 export const COSE_ALGORITHM_ES256 = -7;
 export const COSE_ALGORITHM_RS256 = -257;
 
+/**
+ * The only place that names our hosts. The same name under .com is somebody else's domain:
+ * tests/own-domain.test.ts fails if it shows up in the source, the docs or the build.
+ */
 export const DEFAULT_API_BASE_URL = 'https://api.trymellonauth.com';
-export const DEFAULT_TELEMETRY_ENDPOINT = 'https://api.trymellonauth.com/v1/telemetry';
+const DOCS_URL = 'https://trymellonauth.com/docs';
+
+/** The API has no such route today (404): callers pass `telemetryEndpoint` or `telemetrySender`. */
+export const DEFAULT_TELEMETRY_ENDPOINT = `${DEFAULT_API_BASE_URL}/v1/telemetry`;
 export const DEFAULT_TIMEOUT_MS = 30000;
 export const DEFAULT_MAX_RETRIES = 3;
 export const DEFAULT_RETRY_DELAY_MS = 1000;
@@ -24,7 +31,10 @@ export const RETRY_DELAY_CAP_MS = 30_000;
 export const SANDBOX_SESSION_TOKEN = 'trymellon_sandbox_session_token_v1';
 
 /** Docs URL for sandbox mode (DX: warn when sandbox ON in non-localhost). Single source of truth. */
-export const SANDBOX_DOCS_URL = 'https://trymellon.com/docs/getting-started#sandbox';
+export const SANDBOX_DOCS_URL = `${DOCS_URL}/getting-started#sandbox`;
+
+/** Shown when the backend rejects the origin and sends no docs_url. */
+export const ORIGIN_NOT_ALLOWED_DOCS_URL = `${DOCS_URL}/getting-started#allowed-origins`;
 
 /** API path prefix for enrollment-bridge (KP-BRIDGE-04). Single source of truth. */
 export const BRIDGE_PATH_ENROLLMENT = '/v1/enrollment-bridge';

@@ -9,8 +9,8 @@ Runnable integration recipes for `@trymellon/js` **v4.x**. Every snippet imports
 1. [Bootstrap the client](#1-bootstrap-the-client)
 2. [Sign-up + sign-in (passkey happy path)](#2-sign-up--sign-in-passkey-happy-path)
 3. [Anonymous sign-up](#3-anonymous-sign-up)
-4. [OTP fallback when WebAuthn is unavailable](#4-otp-fallback-when-webauthn-is-unavailable)
-5. [Cross-device QR registration + auth](#5-cross-device-qr-registration--auth)
+4. [When WebAuthn is unavailable](#4-when-webauthn-is-unavailable)
+5. [Cross-device QR sign-in](#5-cross-device-qr-sign-in)
 6. [Bridge — hosted enrollment from a trusted device](#6-bridge--hosted-enrollment-from-a-trusted-device)
 7. [Action signing for high-trust operations](#7-action-signing-for-high-trust-operations)
 8. [Server-side session verification (Express)](#8-server-side-session-verification-express)
@@ -77,7 +77,7 @@ async function register(externalUserId: string): Promise<void> {
         return;
       case 'NOT_SUPPORTED':
         // Environment has no WebAuthn at all (old browser, iframe blocked, …).
-        return fallbackToOtp(externalUserId);
+        return showOtherWayIn(externalUserId);
       default:
         throw result.error;
     }
@@ -106,7 +106,7 @@ async function login(externalUserId: string): Promise<void> {
   });
 }
 
-declare function fallbackToOtp(externalUserId: string): Promise<void>;
+declare function showOtherWayIn(externalUserId: string): Promise<void>; // yours: see §4
 ```
 
 **Why:** treating `USER_CANCELLED` as terminal shows unnecessary red flashes — it is the default outcome when a user taps "Cancel" on the system sheet.
@@ -133,7 +133,6 @@ if (!result.ok) throw result.error;
 const { user, sessionToken } = result.value;
 if (user.isAnonymous === true) {
   console.log('Anonymous user created:', user.userId);
-  // Show "link an email later" banner so recovery becomes possible.
 }
 await fetch('/api/session/exchange', {
   method: 'POST',
@@ -147,51 +146,30 @@ await fetch('/api/session/exchange', {
 
 ---
 
-## 4. OTP fallback when WebAuthn is unavailable
+## 4. When WebAuthn is unavailable
 
-Reach for `client.otp.*` only when the passkey path is not viable (unsupported browser, user declined, no recovered credentials).
+TryMellon has no password or code alternative: the server refuses codes by email. Check support before you draw the passkey button, and show your own other way in when there is none.
 
 ```ts
 import { TryMellon } from '@trymellon/js';
 
-const bootstrap = TryMellon.create({ appId, publishableKey });
-if (!bootstrap.ok) throw bootstrap.error;
-const client = bootstrap.value;
-
-async function authenticate(userId: string, email: string): Promise<string> {
-  if (!TryMellon.isSupported()) {
-    return await emailFlow(userId, email);
-  }
-
-  const passkey = await client.signIn({ externalUserId: userId });
-  if (passkey.ok) return passkey.value.sessionToken;
-
-  if (passkey.error.code === 'NOT_SUPPORTED' || passkey.error.code === 'PASSKEY_NOT_FOUND') {
-    return await emailFlow(userId, email);
-  }
-  throw passkey.error;
+if (TryMellon.isSupported()) {
+  renderPasskeyButton();
+} else {
+  renderYourExistingLogin();
 }
 
-async function emailFlow(userId: string, email: string): Promise<string> {
-  const sent = await client.otp.send({ userId, email });
-  if (!sent.ok) throw sent.error;
-
-  const code = window.prompt('Enter the 6-digit code from your inbox') ?? '';
-  const verified = await client.otp.verify({ userId, code });
-  if (!verified.ok) throw verified.error;
-
-  return verified.value.sessionToken;
-}
+declare function renderPasskeyButton(): void;
+declare function renderYourExistingLogin(): void;
 ```
 
-**Why:** short-circuiting on `isSupported()` saves one round-trip on browsers without WebAuthn (older Edge, WebViews with the API stripped).
-**Errors to handle:** `OTP_INVALID_OR_EXPIRED`, `RATE_LIMIT_EXCEEDED`, `INVALID_ARGUMENT` (`email_required_for_fallback` from the backend is mapped to `INVALID_ARGUMENT`).
+**Why:** `isSupported()` is synchronous and needs no client, so you can decide before the first render.
 
 ---
 
-## 5. Cross-device QR registration + auth
+## 5. Cross-device QR sign-in
 
-Desktop shows a QR → the user scans it on a phone → the phone completes the WebAuthn ceremony → desktop observes completion via SSE/polling.
+Desktop shows a QR → the user scans it on a phone that already has their passkey → the phone completes the WebAuthn ceremony → desktop observes completion via SSE/polling.
 
 ```ts
 import { TryMellon, type TryMellonClient } from '@trymellon/js';
@@ -201,8 +179,8 @@ if (!bootstrap.ok) throw bootstrap.error;
 const client: TryMellonClient = bootstrap.value;
 
 // --- Desktop side ---
-async function startDesktopFlow(externalUserId: string): Promise<void> {
-  const init = await client.crossDevice.startRegistration({ externalUserId });
+async function startDesktopFlow(): Promise<void> {
+  const init = await client.crossDevice.start();
   if (!init.ok) throw init.error;
   const { session_id, qr_url, polling_token, expires_at } = init.value;
 
@@ -398,7 +376,7 @@ export const whoami = (req: Request, res: Response): void => {
 
 ## 9. Account recovery
 
-Triggered after the user has requested a recovery OTP (out-of-band, via the dashboard or your own flow). `passkey.recover` consumes the OTP and re-enrolls a fresh passkey.
+When someone loses their passkeys, your server makes sure who they are, issues an enrollment ticket and hands it to them (a link, for example). The browser redeems it and creates a new passkey.
 
 ```ts
 import { TryMellon } from '@trymellon/js';
@@ -407,26 +385,15 @@ const bootstrap = TryMellon.create({ appId, publishableKey });
 if (!bootstrap.ok) throw bootstrap.error;
 const client = bootstrap.value;
 
-async function recoverAccount(externalUserId: string, otp: string): Promise<string> {
-  const recovered = await client.passkey.recover({ externalUserId, otp });
-  if (!recovered.ok) {
-    switch (recovered.error.code) {
-      case 'OTP_INVALID_OR_EXPIRED':
-      case 'ANONYMOUS_RECOVERY_NOT_AVAILABLE':
-      case 'RECOVERY_USER_NOT_FOUND':
-      case 'RECOVERY_TICKET_LIMIT_EXCEEDED':
-        // User-visible copy.
-        throw recovered.error;
-      default:
-        throw recovered.error;
-    }
-  }
-  return recovered.value.sessionToken;
+async function recoverAccount(ticketId: string): Promise<string> {
+  const enrolled = await client.enroll({ ticketId });
+  if (!enrolled.ok) throw enrolled.error;
+  return enrolled.value.sessionToken;
 }
 ```
 
-**Why:** recovery reuses the same session-token contract as `signIn`, so the downstream backend handshake stays identical.
-**Errors to handle:** `OTP_INVALID_OR_EXPIRED`, `ANONYMOUS_RECOVERY_NOT_AVAILABLE` (anonymous accounts have no recovery path), `RECOVERY_USER_NOT_FOUND`, `RECOVERY_TICKET_LIMIT_EXCEEDED`, `USER_CANCELLED`.
+**Why:** you already know how to identify your users; TryMellon sends them no emails or codes.
+**Errors to handle:** `TICKET_NOT_FOUND`, `TICKET_EXPIRED`, `TICKET_ALREADY_USED`, `USER_CANCELLED`.
 
 ---
 
@@ -549,7 +516,7 @@ if (!unlink.ok) throw unlink.error;
 ```ts
 import { createPlatform } from '@trymellon/js/platform';
 
-const platform = createPlatform({ apiBaseUrl: 'https://api.trymellon.com' });
+const platform = createPlatform();
 
 async function startTenantSignup(): Promise<string> {
   const link = await platform.createSignupLink({
@@ -833,11 +800,13 @@ Side-effect import `@trymellon/js/ui` once to register `<trymellon-auth>` in `cu
     <trymellon-auth
       app-id="your-app-id-uuid"
       publishable-key="cli_xxxxxxxxxxxxxxxxxxxxxxxx"
+      action="direct-auth"
     ></trymellon-auth>
 
     <script type="module">
       // Side-effect import — registers <trymellon-auth> with customElements.
-      import '@trymellon/js/ui';
+      // With a bundler: import '@trymellon/js/ui';
+      import 'https://cdn.jsdelivr.net/npm/@trymellon/js@4/dist/ui/index.js';
 
       const el = document.querySelector('trymellon-auth');
 
@@ -870,11 +839,11 @@ Side-effect import `@trymellon/js/ui` once to register `<trymellon-auth>` in `cu
 | ----------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------ |
 | `client.register(...)`              | `client.signUp(...)`                | Types `RegisterOptions` / `RegisterResult` kept for back-compat.                           |
 | `client.authenticate(...)`          | `client.signIn(...)`                | Types `AuthenticateOptions` / `AuthenticateResult` kept for back-compat.                   |
-| `client.fallback.email.start(...)`  | `client.otp.send(...)`              | Same payload shape (`EmailFallbackStartOptions`).                                          |
-| `client.fallback.email.verify(...)` | `client.otp.verify(...)`            | Same payload + result shapes.                                                              |
+| `client.fallback.email.start(...)`  | `client.otp.send(...)`              | Closed: the server refuses codes by email. See §9.                                         |
+| `client.fallback.email.verify(...)` | `client.otp.verify(...)`            | Closed, same reason.                                                                       |
 | `client.getStatus()`                | `client.capabilities()`             | Returns the same `ClientStatus` type.                                                      |
 | `client.invite.accept(...)`         | `client.enroll({ ticketId })`       | Enrollment is the canonical path for pre-issued tickets.                                   |
-| `client.auth.crossDevice.*`         | `client.crossDevice.*`              | Flattened. `startRegistration`, `start`, `waitForCompletion`, `getContext`, `approve`.     |
+| `client.auth.crossDevice.*`         | `client.crossDevice.*`              | Flattened: `start`, `waitForCompletion`, `getContext`, `approve`.                          |
 | Event `operation: 'register'`       | Event `operation: 'signUp'`         | Update listeners on `client.on('start'\|'success'\|'error'\|'cancelled', …)`.              |
 | Event `operation: 'authenticate'`   | Event `operation: 'signIn'`         | Idem.                                                                                      |
 | `client.platform.*`                 | `createPlatform()` from `/platform` | Hosted onboarding moved out of the main client (ADR-SDK-005). Saves bytes on every bundle. |

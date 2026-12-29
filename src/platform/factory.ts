@@ -1,4 +1,5 @@
 import { ok, err, type Result } from '../utils/result';
+import { DEFAULT_API_BASE_URL } from '../core/constants';
 import { createError, createInvalidArgumentError, type TryMellonError } from '../errors';
 import type {
   TryMellonPlatform,
@@ -11,7 +12,6 @@ import type {
   AwaitSignupCompletionResult,
 } from './types';
 
-const DEFAULT_API_BASE_URL = 'https://api.trymellon.com';
 const DEFAULT_POLL_INTERVAL_MS = 2000;
 const DEFAULT_POLL_MAX_ATTEMPTS = 60;
 
