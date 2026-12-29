@@ -1,6 +1,13 @@
 ## [4.0.4](https://github.com/ResakaGit/trymellon-js/compare/v4.0.3...v4.0.4) (2026-12-29)
 
 
+### Bug Fixes
+
+* **platform:** call our own API, not a domain that belongs to somebody else ([0104ac7](https://github.com/ResakaGit/trymellon-js/commit/0104ac7ff03fb31003e54d39e44614e9dd026d23))
+
+## [4.0.4](https://github.com/ResakaGit/trymellon-js/compare/v4.0.3...v4.0.4) (2026-12-29)
+
+
 ### Security
 
 * **platform:** `createPlatform()` without `apiBaseUrl` sent its requests to `https://api.trymellon.com`. That domain is not ours. Our API is `https://api.trymellonauth.com`, and that is now the default. Affected: `@trymellon/js/platform` 4.0.1, 4.0.2 and 4.0.3. `createSignupLink` sent the `prefill` email and company name, `returnUrl` and `refreshUrl`; `getSignupStatus` and `awaitSignupCompletion` sent the session id. The hosted sign-up link in the reply also came from that server. If you call `createPlatform()` without `apiBaseUrl`, update, or pass `apiBaseUrl: 'https://api.trymellonauth.com'` until you do. The main client (`TryMellon.create`) always called the right domain.
