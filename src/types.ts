@@ -32,11 +32,11 @@ export type TryMellonConfig = {
   retryDelayMs?: number;
   /** Optional logger for request/error correlation (e.g. requestId). */
   logger?: Logger;
-  /** If true, send anonymous telemetry (event + latency) after successful register/authenticate. */
+  /** If true, send event name + latency after a successful signUp/signIn. Set telemetryEndpoint or telemetrySender with it. */
   enableTelemetry?: boolean;
-  /** Custom telemetry sender; used when enableTelemetry is true. Defaults to TryMellon endpoint. */
+  /** Custom telemetry sender; used when enableTelemetry is true. Defaults to a POST to telemetryEndpoint. */
   telemetrySender?: TelemetrySender;
-  /** Endpoint for default telemetry sender when enableTelemetry is true and telemetrySender not set. */
+  /** Your own collector. TryMellon has none: the built-in default answers 404. */
   telemetryEndpoint?: string;
   /**
    * When true, register() and authenticate() return immediately with a fixed sandbox token (no API or WebAuthn).

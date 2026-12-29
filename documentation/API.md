@@ -32,20 +32,19 @@ The SDK is organised into one main entry and five sub-path entries:
    - [`client.version()`](#clientversion)
    - [`client.on(event, handler)`](#clientonevent-handler)
 3. [Session Namespace — `client.session`](#session-namespace)
-4. [OTP Namespace — `client.otp`](#otp-namespace)
-5. [Passkey Recovery — `client.passkey`](#passkey-recovery)
-6. [Cross-Device Namespace — `client.crossDevice`](#cross-device-namespace)
-7. [Bridge Namespace — `client.bridge`](#bridge-namespace)
-8. [Action Signing — `client.action`](#action-signing)
-9. [Identity Linking — `client.identity` (preset: `web3`)](#identity-linking)
-10. [SIWE — `client.siwe` (preset: `web3`)](#siwe)
-11. [Webhook Verification](#webhook-verification)
-12. [Logger & Device Helpers](#logger--device-helpers)
-13. [`@trymellon/js/platform`](#trymellonjsplatform)
-14. [`@trymellon/js/web3`](#trymellonjsweb3)
-15. [`@trymellon/js/ui` — Web Components](#trymellonjsui--web-components)
-16. [Framework Wrappers](#framework-wrappers)
-17. [Error Codes](#error-codes)
+4. [Closed methods](#closed-methods)
+5. [Cross-Device Namespace — `client.crossDevice`](#cross-device-namespace)
+6. [Bridge Namespace — `client.bridge`](#bridge-namespace)
+7. [Action Signing — `client.action`](#action-signing)
+8. [Identity Linking — `client.identity` (preset: `web3`)](#identity-linking)
+9. [SIWE — `client.siwe` (preset: `web3`)](#siwe)
+10. [Webhook Verification](#webhook-verification)
+11. [Logger & Device Helpers](#logger--device-helpers)
+12. [`@trymellon/js/platform`](#trymellonjsplatform)
+13. [`@trymellon/js/web3`](#trymellonjsweb3)
+14. [`@trymellon/js/ui` — Web Components](#trymellonjsui--web-components)
+15. [Framework Wrappers](#framework-wrappers)
+16. [Error Codes](#error-codes)
 
 ---
 
@@ -110,8 +109,8 @@ analytics, telemetry, or driving UI state without re-implementing the flow.
 
 `TryMellonConfig.preset` selects which namespaces are active on the client:
 
-- `'saas'` (default) — `signUp`, `signIn`, `enroll`, `otp`, `session`, `bridge`,
-  `crossDevice`, `action`, `passkey`. `identity` and `siwe` are typed `never`.
+- `'saas'` (default) — `signUp`, `signIn`, `enroll`, `session`, `bridge`,
+  `crossDevice`, `action`. `identity` and `siwe` are typed `never`.
 - `'web3'` — everything in `'saas'` plus `identity.*` and `siwe.*`.
 
 The type checker rejects `client.identity.linkEmail(...)` on a `'saas'` client
@@ -135,23 +134,23 @@ static create<P extends TryMellonPreset = 'saas'>(
 
 #### Parameters
 
-| Field                | Type                   | Required | Description                                                                                        |
-| -------------------- | ---------------------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `appId`              | `string`               | yes      | Application identifier from the dashboard.                                                         |
-| `publishableKey`     | `string`               | yes      | Publishable key (`cli_…`). Safe to embed in client bundles.                                        |
-| `apiBaseUrl`         | `string`               | no       | Override the API base URL. Default: `'https://api.trymellonauth.com'`. Must be http/https.         |
-| `timeoutMs`          | `number`               | no       | HTTP timeout. Default `30000`. Range `1000`–`300000`.                                              |
-| `maxRetries`         | `number`               | no       | Max retries on transient errors. Default `3`. Range `0`–`10`.                                      |
-| `retryDelayMs`       | `number`               | no       | Initial backoff. Default `1000`. Range `100`–`10000`.                                              |
-| `logger`             | `Logger`               | no       | Injected logger. See [Logger & Device Helpers](#logger--device-helpers).                           |
-| `enableTelemetry`    | `boolean`              | no       | When `true`, emits anonymous latency telemetry after successful `signUp` / `signIn`. Opt-in only.  |
-| `telemetrySender`    | `TelemetrySender`      | no       | Custom sender for telemetry. Used only when `enableTelemetry === true`.                            |
-| `telemetryEndpoint`  | `string`               | no       | Endpoint for the default telemetry sender. Default `'https://api.trymellonauth.com/v1/telemetry'`. |
-| `sandbox`            | `boolean`              | no       | When `true`, `signUp` / `signIn` bypass WebAuthn and return a fixed token. Development only.       |
-| `sandboxToken`       | `string`               | no       | Override the sandbox token. Defaults to `SANDBOX_SESSION_TOKEN`.                                   |
-| `origin`             | `string`               | no       | Explicit `Origin` header. Defaults to `window.location.origin`. Required in Node/SSR contexts.     |
-| `contextHashStorage` | `{ getItem; setItem }` | no       | Storage for context hash. Defaults to `sessionStorage`, then an in-memory fallback.                |
-| `preset`             | `'saas' \| 'web3'`     | no       | Feature preset. Default `'saas'`. Controls `identity` / `siwe` visibility.                         |
+| Field                | Type                   | Required | Description                                                                                                                             |
+| -------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `appId`              | `string`               | yes      | Application identifier from the dashboard.                                                                                              |
+| `publishableKey`     | `string`               | yes      | Publishable key (`cli_…`). Safe to embed in client bundles.                                                                             |
+| `apiBaseUrl`         | `string`               | no       | Override the API base URL. Default: `'https://api.trymellonauth.com'`. Must be http/https.                                              |
+| `timeoutMs`          | `number`               | no       | HTTP timeout. Default `30000`. Range `1000`–`300000`.                                                                                   |
+| `maxRetries`         | `number`               | no       | Max retries on transient errors. Default `3`. Range `0`–`10`.                                                                           |
+| `retryDelayMs`       | `number`               | no       | Initial backoff. Default `1000`. Range `100`–`10000`.                                                                                   |
+| `logger`             | `Logger`               | no       | Injected logger. See [Logger & Device Helpers](#logger--device-helpers).                                                                |
+| `enableTelemetry`    | `boolean`              | no       | When `true`, sends event name and latency after a successful `signUp` / `signIn`. Set `telemetryEndpoint` or `telemetrySender` with it. |
+| `telemetrySender`    | `TelemetrySender`      | no       | Custom sender for telemetry. Used only when `enableTelemetry === true`.                                                                 |
+| `telemetryEndpoint`  | `string`               | no       | Your own collector. TryMellon has none: the built-in default, `/v1/telemetry`, answers 404.                                             |
+| `sandbox`            | `boolean`              | no       | When `true`, `signUp` / `signIn` bypass WebAuthn and return a fixed token. Development only.                                            |
+| `sandboxToken`       | `string`               | no       | Override the sandbox token. Defaults to `SANDBOX_SESSION_TOKEN`.                                                                        |
+| `origin`             | `string`               | no       | Explicit `Origin` header. Defaults to `window.location.origin`. Required in Node/SSR contexts.                                          |
+| `contextHashStorage` | `{ getItem; setItem }` | no       | Storage for context hash. Defaults to `sessionStorage`, then an in-memory fallback.                                                     |
+| `preset`             | `'saas' \| 'web3'`     | no       | Feature preset. Default `'saas'`. Controls `identity` / `siwe` visibility.                                                              |
 
 #### Returns
 
@@ -408,7 +407,7 @@ type ClientStatus = {
 ```ts
 const status = await client.capabilities();
 if (status.recommendedFlow === 'fallback') {
-  renderEmailOtpForm();
+  renderYourOwnFallback(); // TryMellon has no password or code alternative
 }
 ```
 
@@ -565,101 +564,21 @@ const { userId, tenantId, customClaims } = decoded.value;
 
 ---
 
-## OTP Namespace
+## Closed methods
 
-One-time-password (email) flow — used as a fallback when passkeys aren't
-available or as a recovery rail.
+`client.otp.send`, `client.otp.verify`, `client.passkey.recover` and
+`client.crossDevice.startRegistration` are still exported so existing code compiles, but they are
+deprecated and do not work: the server refuses codes by email (403 `email_fallback_disabled`) and
+has no route for registration by QR (404).
 
-### `client.otp.send(options)`
-
-```ts
-otp.send(options: EmailFallbackStartOptions): Promise<Result<void, TryMellonError>>
-
-type EmailFallbackStartOptions = { userId: string; email: string };
-```
-
-### `client.otp.verify(options)`
-
-```ts
-otp.verify(options: EmailFallbackVerifyOptions): Promise<Result<EmailFallbackVerifyResult, TryMellonError>>
-
-type EmailFallbackVerifyOptions = { userId: string; code: string; successUrl?: string };
-type EmailFallbackVerifyResult  = { sessionToken: string; redirectUrl?: string };
-```
-
-#### Example
-
-```ts
-await client.otp.send({ userId: 'usr_42', email: 'augusto@example.com' });
-// … user enters code …
-const result = await client.otp.verify({ userId: 'usr_42', code: '123456' });
-if (result.ok) setSession(result.value.sessionToken);
-```
-
-#### Errors
-
-- `OTP_INVALID_OR_EXPIRED` · `RATE_LIMIT_EXCEEDED` · `INVALID_ARGUMENT`
-
----
-
-## Passkey Recovery
-
-### `client.passkey.recover(options)`
-
-Redeems a recovery OTP, re-runs a WebAuthn registration ceremony, and returns a
-fresh session token.
-
-```ts
-passkey.recover(options: RecoverAccountOptions): Promise<Result<RecoverAccountResult, TryMellonError>>
-```
-
-#### Parameters — `RecoverAccountOptions`
-
-| Field              | Type                       | Required | Description                                     |
-| ------------------ | -------------------------- | -------- | ----------------------------------------------- |
-| `externalUserId`   | `string \| ExternalUserId` | yes      | The external id of the account being recovered. |
-| `external_user_id` | `string \| ExternalUserId` | no       | **Deprecated.** snake_case alias.               |
-| `otp`              | `string`                   | yes      | 6-digit OTP delivered via email.                |
-
-#### Returns
-
-```ts
-interface RecoverAccountResult {
-  success: true;
-  credentialId: string;
-  status: string;
-  sessionToken: string;
-  user: {
-    userId: string;
-    externalUserId?: string;
-    email?: string;
-    metadata?: Record<string, unknown>;
-  };
-  redirectUrl?: string;
-}
-```
-
-#### Example
-
-```ts
-const result = await client.passkey.recover({
-  externalUserId: 'user_42',
-  otp: '123456',
-});
-if (!result.ok) return showError(result.error);
-setSessionCookie(result.value.sessionToken);
-```
-
-#### Errors
-
-- `OTP_INVALID_OR_EXPIRED` · `ANONYMOUS_RECOVERY_NOT_AVAILABLE`
-- `USER_CANCELLED` · `ABORT_ERROR` · `INVALID_ARGUMENT`
+When someone loses their passkeys, your server makes sure who they are and issues an enrollment
+ticket, and the browser calls [`client.enroll`](#clientenrolloptions) with it.
 
 ---
 
 ## Cross-Device Namespace
 
-Runs a QR-based cross-device flow. Desktop initiates, mobile approves with a
+Runs a QR-based cross-device sign-in; it does not register new passkeys. Desktop initiates, mobile approves with a
 passkey, desktop polls (or streams via SSE) for completion.
 
 ### Shape
@@ -667,8 +586,6 @@ passkey, desktop polls (or streams via SSE) for completion.
 ```ts
 client.crossDevice = {
   start(): Promise<Result<CrossDeviceInitResult, TryMellonError>>;
-  startRegistration(options?: { externalUserId?: string }):
-    Promise<Result<CrossDeviceInitResult, TryMellonError>>;
   waitForCompletion(
     sessionId: string,
     signal?: AbortSignal,
@@ -735,8 +652,8 @@ const sessionId = new URL(location.href).searchParams.get('session')!;
 const context = await client.crossDevice.getContext(sessionId);
 if (!context.ok) return showError(context.error);
 
-// Shows the user what they're approving (auth or registration)
-if (context.value.type === 'registration') renderConsent(context.value.application_name);
+// Shows the user what they're approving
+renderConsent(context.value.application_name);
 
 // Runs the WebAuthn ceremony and calls the backend verify endpoint.
 await client.crossDevice.approve(sessionId);
@@ -1222,7 +1139,7 @@ the hosted signup link pattern (ADR-SDK-005 · ADR-076). No publishable key or
 function createPlatform(config?: TryMellonPlatformConfig): TryMellonPlatform;
 
 interface TryMellonPlatformConfig {
-  /** @default 'https://api.trymellon.com' */
+  /** @default 'https://api.trymellonauth.com' */
   apiBaseUrl?: string;
 }
 
@@ -1395,8 +1312,9 @@ Side-effectful sub-path. Importing registers two custom elements on the global
 <trymellon-auth
   app-id="app_abc123"
   publishable-key="cli_xyz789"
-  mode="signIn"
-  button-variant="primary"
+  mode="login"
+  action="direct-auth"
+  button-variant="pill"
   button-label="Sign in with Passkey"
 ></trymellon-auth>
 ```

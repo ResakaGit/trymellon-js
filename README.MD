@@ -56,6 +56,7 @@ if (!signUpResult.ok) {
 // Send the token to your backend to create a session
 await fetch('/api/session', {
   method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ token: signUpResult.value.sessionToken }),
 });
 ```
@@ -78,7 +79,8 @@ const result = TryMellon.create({
   retryDelayMs: 1_000,            // Optional — 100–10000 ms
   origin: 'https://app.example.com', // Optional — defaults to window.location.origin
   sandbox: false,                 // Optional — dev/CI mode, see Sandbox below
-  enableTelemetry: false,         // Optional — anonymous event+latency data on success
+  enableTelemetry: false,         // Optional — on success, sends event + latency to the endpoint below
+  telemetryEndpoint: 'https://...', // Needed with enableTelemetry — your own collector, TryMellon has none
   logger: myLogger,               // Optional — custom Logger
   contextHashStorage: sessionStorage, // Optional — custom storage for enrollment context hash
 });
@@ -159,48 +161,9 @@ The SDK binds a SHA-256 context hash to the ticket automatically. A ticket opene
 
 ---
 
-### `client.passkey.recover(options)`
+### When someone loses their passkeys
 
-Recovers an account when a user has lost all their passkeys. Uses an email OTP to verify identity, then registers a fresh passkey.
-
-```ts
-// 1. Your backend sends an OTP to the user's email (outside this SDK)
-// 2. User enters the 6-digit code
-
-const result = await client.passkey.recover({
-  externalUserId: 'user_123',
-  otp: '482910',   // exactly 6 digits
-});
-
-if (!result.ok) return;
-
-const { sessionToken, credentialId, user } = result.value;
-```
-
----
-
-### `client.otp` — Email OTP fallback
-
-For users on devices that don't support passkeys.
-
-```ts
-// Send OTP — userId is the TryMellon user ID, not externalUserId
-await client.otp.send({
-  userId: 'trymellon-user-id',
-  email: 'user@example.com',
-});
-
-// Verify OTP
-const result = await client.otp.verify({
-  userId: 'trymellon-user-id',
-  code: '482910',
-  successUrl: 'https://app.example.com', // Optional
-});
-
-if (result.ok) {
-  const { sessionToken, redirectUrl } = result.value;
-}
-```
+TryMellon has no email codes. Your server makes sure who the person is, issues an enrollment ticket, and the browser calls [`client.enroll`](#clientenrolloptions) with it to create a new passkey.
 
 ---
 
@@ -235,7 +198,7 @@ const status = await client.capabilities();
 // status.recommendedFlow: 'passkey' | 'fallback'
 
 if (status.recommendedFlow === 'fallback') {
-  // show OTP flow instead of passkey button
+  // show your own other way in: TryMellon has no password or code alternative
 }
 ```
 
@@ -243,7 +206,7 @@ if (status.recommendedFlow === 'fallback') {
 
 ### `client.crossDevice` — QR code authentication
 
-Desktop initiates, mobile approves with its passkey.
+Desktop initiates, mobile approves with a passkey it already has. This signs people in; it does not register new ones.
 
 **Desktop (initiator):**
 
@@ -268,20 +231,11 @@ if (result.ok) {
 }
 ```
 
-**Start a registration (new user) via QR:**
-
-```ts
-const init = await client.crossDevice.startRegistration({
-  externalUserId: 'user_123', // Optional — omit for anonymous registration
-});
-```
-
 **Mobile (approver):**
 
 ```ts
 // After scanning the QR, parse sessionId from the URL
 const result = await client.crossDevice.approve(sessionId);
-// Branches automatically: registration → credentials.create; auth → credentials.get
 ```
 
 `waitForCompletion` uses SSE (EventSource) in browsers and falls back to polling on SSE error. In Node.js it always polls (3s interval, max 3 min).
@@ -444,7 +398,7 @@ if (!result.ok) {
 
 ## Sandbox mode
 
-Skips all API and WebAuthn calls. `signUp`, `signIn`, and `enroll` return immediately with a fixed token. Safe for CI, Storybook, and local development without a running backend.
+`signUp` and `signIn` return immediately with a fixed token, with no API or WebAuthn call. `session.verify` accepts that token. Everything else, including `enroll` and `<trymellon-auth>`, still calls the API. Safe for CI, Storybook, and local development without a running backend.
 
 ```ts
 import { TryMellon, SANDBOX_SESSION_TOKEN } from '@trymellon/js';
@@ -594,9 +548,10 @@ Zero-dependency button + modal. No framework required.
 <trymellon-auth
   app-id="your-app-id"
   publishable-key="your-publishable-key"
-  mode="auto"
-  button-variant="primary"
-  theme="light"
+  mode="login"
+  action="direct-auth"
+  button-label="Sign in"
+  button-aria-label="Sign in"
 ></trymellon-auth>
 
 <script>
@@ -619,21 +574,24 @@ import '@trymellon/js/ui';
 |-----------|--------|---------|-------------|
 | `app-id` | string | — | Required |
 | `publishable-key` | string | — | Required |
-| `mode` | `auto` \| `register` \| `login` | `auto` | Controls the active tab |
-| `button-variant` | `primary` \| `secondary` \| `minimal` | `primary` | Visual style |
+| `mode` | `login` \| `register` \| `auto` | `login` | `auto` behaves as `login` |
+| `external-user-id` | string | — | Your user ID. Set it to register |
+| `action` | `open-modal` \| `direct-auth` | `open-modal` | `direct-auth` runs the passkey prompt on click, with no modal |
+| `button-variant` | `default` \| `pill` | `default` | Visual style |
+| `button-label` | string | `TryMellon` | Visible text |
+| `button-aria-label` | string | generic | What a screen reader says |
 | `theme` | `light` \| `dark` | `light` | Color scheme |
-| `action` | `inline` \| `open-modal` | `inline` | `open-modal` renders a viewport-covering modal |
-| `trigger-only` | boolean | false | Only emits `mellon:open-request`; mount `<trymellon-auth-modal>` yourself |
+| `trigger-only` | boolean | `false` | Only emits `mellon:open-request`; mount `<trymellon-auth-modal>` yourself |
 | `ticket-id` | string | — | Activates enrollment mode |
 
 **Events:**
 
 | Event | When | `detail` |
 |-------|------|----------|
-| `mellon:success` | Auth/registration succeeded | `{ token, user }` |
-| `mellon:error` | Operation failed | `{ error }` |
+| `mellon:success` | Auth/registration succeeded | `{ operation, token, user? }` |
+| `mellon:error` | Operation failed | `{ operation, code, message }` |
 | `mellon:open-request` | Button clicked (action=open-modal) | `{}` |
-| `mellon:fallback` | User requested OTP or QR fallback | `{ operation? }` |
+| `mellon:fallback` | User asked for another way in; your page provides it | `{ operation?, fallbackType? }` |
 | `mellon:context-ready` | Enrollment context hash is ready | `{ contextHash }` |
 
 ---
@@ -672,9 +630,8 @@ resolveCredentialName(null, null);                 // → 'Passkey'
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@trymellon/js/dist/index.global.js"></script>
 <script>
-  const { TryMellon } = window.TryMellonSDK;
-
-  const result = TryMellon.create({
+  // The global `TryMellon` holds every export; the client class is `TryMellon.TryMellon`.
+  const result = TryMellon.TryMellon.create({
     appId: 'your-app-id',
     publishableKey: 'your-publishable-key',
   });
@@ -698,15 +655,10 @@ import type {
   AuthenticateResult,
   EnrollOptions,
   EnrollmentResult,
-  RecoverAccountOptions,
-  RecoverAccountResult,
   ClientStatus,
   TryMellonEvent,
   EventPayload,
   EventHandler,
-  EmailFallbackStartOptions,
-  EmailFallbackVerifyOptions,
-  EmailFallbackVerifyResult,
   SessionValidateResponse,
   BridgeOptions,
   BridgeCompleteOptions,

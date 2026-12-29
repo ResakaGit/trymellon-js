@@ -1,6 +1,6 @@
 {
   "name": "@trymellon/js",
-  "version": "4.0.3",
+  "version": "4.0.4",
   "description": "SDK oficial de TryMellon para integrar autenticación passwordless con Passkeys / WebAuthn",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -98,7 +98,7 @@
     "format": "prettier --write \"**/*.{ts,js,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,js,json,md}\"",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run build && npm run typecheck && npm run lint",
+    "prepublishOnly": "npm run build && npm run typecheck && npm run lint && vitest run tests/own-domain.test.ts",
     "prepare": "npm run build",
     "sri": "node scripts/sri.js",
     "audit:ci": "npm audit --omit=dev --audit-level=high && npm audit --audit-level=critical",

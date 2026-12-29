@@ -24,7 +24,7 @@ Single tag: action button and built-in modal. Ideal for most integrations.
 <trymellon-auth
   app-id="your-app-id-uuid"
   publishable-key="cli_xxxx"
-  mode="auto"
+  mode="login"
   external-user-id="user_123"
   theme="light"
 ></trymellon-auth>
@@ -34,7 +34,7 @@ Single tag: action button and built-in modal. Ideal for most integrations.
 | ------------------ | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `app-id`           | string                          | Application ID (UUID)                                                                                                   |
 | `publishable-key`  | string                          | Client ID (`cli_xxxx`)                                                                                                  |
-| `mode`             | `auto` \| `login` \| `register` | Auth mode. `auto` = login by default.                                                                                   |
+| `mode`             | `auto` \| `login` \| `register` | `auto` behaves as `login`. Default: `login`.                                                                            |
 | `external-user-id` | string                          | User identifier                                                                                                         |
 | `theme`            | `light` \| `dark`               | Visual theme                                                                                                            |
 | `action`           | `open-modal` \| `direct-auth`   | Default: button + modal. `direct-auth`: direct ceremony without opening modal.                                          |
@@ -77,7 +77,7 @@ Modal with Login/Register tabs, onboarding, and open/close cycle.
 | `session-id`         | string                | Session ID for onboarding                                                                                      |
 | `onboarding-url`     | string                | External URL to complete onboarding                                                                            |
 | `is-mobile-override` | `true` \| `false`     | Override mobile detection                                                                                      |
-| `fallback-type`      | `email` \| `qr`       | Preferred fallback channel                                                                                     |
+| `fallback-type`      | `email` \| `qr`       | Which fallback the modal opens on. Your page provides it: TryMellon sends no email codes.                      |
 | `qr-load-timeout-ms` | number                | Timeout (ms) to show error if no content is injected into the cross-device slot after opening (default 12000). |
 
 ### API from JS
@@ -117,7 +117,7 @@ The modal shows by default a **button with QR icon** (illustration), not a scann
 To show a **scannable QR**, the host must:
 
 1. Listen for `mellon:fallback` when `detail.fallbackType === 'qr'`.
-2. Call the TryMellon client: `client.crossDevice.start()` (login) or `client.crossDevice.startRegistration({ externalUserId })` (register; `externalUserId` is optional for anonymous registration).
+2. Call the TryMellon client: `client.crossDevice.start()`. It signs in with a passkey the phone already has; there is no registration by QR.
 3. Get `qr_url` from the response and generate an image (e.g. with a lib like `qrcode`).
 4. Inject the image into the slot: create a node with `slot="cross-device"` (e.g. `<div slot="cross-device"><img src="data:..."></div>`) and `appendChild` to the `<trymellon-auth-modal>` element. That content replaces the default button.
 
@@ -134,10 +134,10 @@ Listen on the WC **element** (not on `document`), so the token is not exposed to
 | `mellon:open`          | `{}`                                                     | Modal opened                                                   |
 | `mellon:close`         | `{ reason: 'success' \| 'cancel' \| 'error' \| 'user' }` | Modal closed                                                   |
 | `mellon:open-request`  | `{}`                                                     | Button click (when `action="open-modal"`)                      |
-| `mellon:start`         | `{ operation }`                                          | Auth operation started (`'signUp' \| 'signIn' \| 'enroll'`)    |
-| `mellon:success`       | `{ token, user, nonce? }`                                | Auth succeeded                                                 |
-| `mellon:error`         | `{ error }`                                              | Auth error (`error.code: TryMellonErrorCode`)                  |
-| `mellon:cancelled`     | `{}`                                                     | Auth cancelled                                                 |
+| `mellon:start`         | `{ operation }`                                          | Auth operation started (`'login' \| 'register' \| 'enroll'`)   |
+| `mellon:success`       | `{ operation, token, user?, redirectUrl?, nonce? }`      | Auth succeeded                                                 |
+| `mellon:error`         | `{ operation, code, message }`                           | Auth error (`code: TryMellonErrorCode`)                        |
+| `mellon:cancelled`     | `{ operation }`                                          | Auth cancelled                                                 |
 | `mellon:fallback`      | `{ operation?, fallbackType? }`                          | Fallback (email/QR) triggered                                  |
 | `mellon:tab-change`    | `{ tab }`                                                | Tab change                                                     |
 | `mellon:context-ready` | `{ contextHash }`                                        | SHA-256 context hash bound to this enrollment session is ready |

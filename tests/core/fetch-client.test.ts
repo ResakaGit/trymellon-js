@@ -324,7 +324,7 @@ describe('FetchHttpClient', () => {
               code: 'origin_not_allowed',
               message: "Origin 'https://evil.com' is not allowed.",
               hint: "Add 'https://evil.com' to allowed origins in TryMellon dashboard.",
-              docs_url: 'https://trymellon.com/docs/getting-started#allowed-origins',
+              docs_url: 'https://trymellonauth.com/docs/getting-started#allowed-origins',
             },
           }),
           { status: 403, statusText: 'Forbidden' }
@@ -335,7 +335,7 @@ describe('FetchHttpClient', () => {
 
       expect(result.ok).toBe(false);
       expect(warnSpy).toHaveBeenCalledWith(
-        "[TryMellon] Add 'https://evil.com' to allowed origins in TryMellon dashboard. See: https://trymellon.com/docs/getting-started#allowed-origins"
+        "[TryMellon] Add 'https://evil.com' to allowed origins in TryMellon dashboard. See: https://trymellonauth.com/docs/getting-started#allowed-origins"
       );
       if (!result.ok) {
         expect(result.error.code).toBe('INVALID_ARGUMENT');

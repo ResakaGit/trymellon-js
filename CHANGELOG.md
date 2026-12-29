@@ -1,3 +1,24 @@
+## [4.0.4](https://github.com/ResakaGit/trymellon-js/compare/v4.0.3...v4.0.4) (2026-12-29)
+
+
+### Security
+
+* **platform:** `createPlatform()` without `apiBaseUrl` sent its requests to `https://api.trymellon.com`. That domain is not ours. Our API is `https://api.trymellonauth.com`, and that is now the default. Affected: `@trymellon/js/platform` 4.0.1, 4.0.2 and 4.0.3. `createSignupLink` sent the `prefill` email and company name, `returnUrl` and `refreshUrl`; `getSignupStatus` and `awaitSignupCompletion` sent the session id. The hosted sign-up link in the reply also came from that server. If you call `createPlatform()` without `apiBaseUrl`, update, or pass `apiBaseUrl: 'https://api.trymellonauth.com'` until you do. The main client (`TryMellon.create`) always called the right domain.
+* Two console warnings (origin not allowed, sandbox outside localhost) linked to `trymellon.com`. They now link to `trymellonauth.com`.
+* A test fails if the wrong domain appears in the source, the documentation or the build, and it runs before every publish.
+
+### Documentation
+
+These were documented as working and are not. Nothing was removed from the public API.
+
+* `client.otp.send`, `client.otp.verify` and `client.passkey.recover`: the server refuses codes by email. To recover an account, issue an enrollment ticket and call `client.enroll`. Now marked `@deprecated`.
+* `client.crossDevice.startRegistration`: the API has no such route (404). Now marked `@deprecated`.
+* `enableTelemetry`: TryMellon has no collector (404). Set `telemetryEndpoint` or `telemetrySender`.
+* Sandbox mode does not fake `enroll`.
+* The CDN example used `window.TryMellonSDK`, which does not exist. The global is `TryMellon`.
+* `<trymellon-auth>`: corrected the attributes, their defaults and the event details.
+* Removed the `trymellon-js-examples` skill from the repository: its examples called functions that no longer exist. It was never in the npm package.
+
 ## [4.0.3](https://github.com/ResakaGit/trymellon-js/compare/v4.0.2...v4.0.3) (2026-12-26)
 
 
